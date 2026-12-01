@@ -127,12 +127,13 @@ public class MainActivity extends Activity {
 
   @JavascriptInterface public boolean hasPermission(){return allowed();}
   @JavascriptInterface public void requestSms(){runOnUiThread(()->{if(allowed())loadSms();else requestPermissions(new String[]{Manifest.permission.READ_SMS},7);});}
+  @JavascriptInterface public boolean smsBlocked(){return !allowed()&&getSharedPreferences("settings",0).getBoolean("smsBlocked",false);}
   @JavascriptInterface public void refresh(){runOnUiThread(()->loadSms());}
   @JavascriptInterface public String getPreferences(){return getSharedPreferences("settings",0).getString("ui","{}");}
   @JavascriptInterface public void savePreferences(String json){if(json.length()<4096)getSharedPreferences("settings",0).edit().putString("ui",json).apply();}
   @JavascriptInterface public void appSettings(){runOnUiThread(()->startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));}
  }
- @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==7){if(allowed())loadSms();else notifyError("SMS access was declined. You can allow it in Android settings.");}}
+ @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==7){boolean blocked=!allowed()&&!shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS);getSharedPreferences("settings",0).edit().putBoolean("smsBlocked",blocked).apply();if(allowed())loadSms();else notifyError(blocked?"SMS access is off. Tap Open settings and allow SMS.":"SMS access is needed to analyse your messages.");}}
  @Override public void onBackPressed(){web.evaluateJavascript("window.goBack ? window.goBack() : false",result->{if("false".equals(result))finish();});}
  @Override protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("window.checkAccess && window.checkAccess()",null);}
 }

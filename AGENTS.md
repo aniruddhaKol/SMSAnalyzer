@@ -55,6 +55,10 @@ Published and phone-installed APKs must be release builds (`android/build.ps1`, 
 
 Versions run x.y.0 to x.y.49, then the next build is x.(y+1).0 (v0.1.174 was followed by 0.2.0). versionCode increases by 1 every build. Bump `APP_VERSION` in `ui/app.js`, `versionName` in `android/AndroidManifest.xml` and `$version` in `android/build.ps1` together.
 
+## SMS access
+
+There is no separate permission screen. The welcome screen asks for SMS access, with the on-device disclosure line, and the user stays on it until access is granted. After a permanent denial its button becomes Open settings. Revoking access returns the app to the welcome screen.
+
 ## Cards and owner name
 
 Detected credit and debit cards label spend sources only; keep them out of own-transfer matching so card-bill payments keep their card-settlement treatment and totals do not change. The owner name is suggested from identity-SMS greetings and saved only after explicit confirmation.

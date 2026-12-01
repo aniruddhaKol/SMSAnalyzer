@@ -42,20 +42,19 @@ function expenseTrendChart(now=new Date()){
  const labels=Array.from({length:days},(_,i)=>i+1).filter(d=>d===1||d%5===0).map(day=>'<text x="'+x(day)+'" y="168" text-anchor="middle">'+day+'</text>').join('');
  // The label sits on the side away from where the budget was crossed, so it never covers that marker.
  const threshold=()=>{if(!(highest>100))return '';const atRight=crossingX!==null&&crossingX<(left+right)/2;return '<line x1="'+left+'" x2="'+right+'" y1="'+y(100)+'" y2="'+y(100)+'" stroke="#a98657" stroke-dasharray="2 3"/><text x="'+(atRight?right-4:left+4)+'" y="'+(y(100)-5)+'" text-anchor="'+(atRight?'end':'start')+'">100% budget</text>';};
- let crossing='',crossingX=null;
+ let crossing='',crossingX=null,crossingIndex=-1;
  for(let i=0;i<values.length;i++){
   if(values[i]<100)continue;
   const previous=i?values[i-1]:0;
   const day=i===0?1:i+(100-previous)/(values[i]-previous||1);
-  crossingX=x(day);crossing='<line x1="'+x(day)+'" x2="'+x(day)+'" y1="'+top+'" y2="'+bottom+'" stroke="#a98657" stroke-width="1.5" stroke-dasharray="4 3"/>';
+  crossingIndex=i;crossingX=x(day);crossing='<line x1="'+x(day)+'" x2="'+x(day)+'" y1="'+top+'" y2="'+bottom+'" stroke="#a98657" stroke-width="1.5" stroke-dasharray="4 3"/>';
   break;
  }
  // Tappable markers: first spend, budget reached and today; the selected point is described below the chart.
  const markers=new Map(),mark=(i,label,color)=>{if(i<0)return;const existing=markers.get(i);if(existing)existing.labels.push(label);else markers.set(i,{labels:[label],color});};
  mark(daily.findIndex((amount,i)=>i<values.length&&amount>0),'First spend','#654633');
- mark(values.findIndex(value=>value>=100),'Budget reached','#a98657');
- mark(values.length-1,'Current',values.at(-1)>100?'#b84237':'#36834f');
- const endpoint=[...markers].map(([i,m])=>'<circle class="expense-point" cx="'+x(i+1)+'" cy="'+y(values[i])+'" r="3.6" fill="'+m.color+'" stroke="#faf7f1" stroke-width="1.5"><title>'+esc(m.labels.join(' · ')+' · '+date(new Date(now.getFullYear(),now.getMonth(),i+1))+': '+money(totals[i])+' ('+displayNumber(values[i])+'% of budget)')+'</title></circle>').join('');
+  mark(values.length-1,'Current',values.at(-1)>100?'#b84237':'#36834f');
+ const endpoint=[...markers].map(([i,m])=>'<circle class="expense-point" cx="'+x(i+1)+'" cy="'+y(values[i])+'" r="3.6" fill="'+m.color+'" stroke="#faf7f1" stroke-width="1.5"><title>'+esc(m.labels.join(' · ')+' · '+date(new Date(now.getFullYear(),now.getMonth(),i+1))+': '+money(totals[i])+' ('+displayNumber(values[i])+'% of budget)')+'</title></circle>').join('')+(crossingIndex<0?'':'<circle class="expense-point" cx="'+crossingX+'" cy="'+y(100)+'" r="3.6" fill="#a98657" stroke="#faf7f1" stroke-width="1.5"><title>'+esc('Budget reached · '+date(new Date(now.getFullYear(),now.getMonth(),crossingIndex+1))+': '+money(budget)+' (100% of budget)')+'</title></circle>');
  return '<section class="card">'+heading+'<svg class="line-chart expense-trend-chart" viewBox="0 0 320 184" role="img" aria-label="Cumulative spending through day '+values.length+' of '+days+': '+displayNumber(values.at(-1))+'% of monthly budget"><defs><clipPath id="expense-under"><rect width="320" y="'+y(100)+'" height="'+(184-y(100))+'"/></clipPath><clipPath id="expense-over"><rect width="320" height="'+y(100)+'"/></clipPath></defs>'+grid+threshold()+crossing+'<g clip-path="url(#expense-under)" stroke="#36834f">'+line+'</g><g clip-path="url(#expense-over)" stroke="#b84237">'+line+'</g>'+endpoint+labels+'</svg></section>';
 }
 // Spend by source: which card or account the current month's money left from.
