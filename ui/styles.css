@@ -733,3 +733,7 @@ button.danger,.account-remove-confirm button.danger,.owned-account-row .account-
 #analysis-overlay p:empty{display:none}
 #app .monthly-budget-card{position:relative;overflow:hidden;isolation:isolate;border-radius:12px;border:1px solid #ffffffb3;background:linear-gradient(180deg,#ffffffe0,#fffdf8c7 48%,#f7f1e8bd);box-shadow:inset 0 1px #fff,0 2px 8px #24140c33;backdrop-filter:blur(2px)}#app .monthly-budget-card::before{content:'';position:absolute;inset:0 0 auto;height:55%;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#ffffffb3,#ffffff40 45%,#ffffff00);border-radius:12px 12px 0 0}
 .monthly-budget-card .budget-disclaimer{align-items:center;padding:6px 9px;gap:6px}.monthly-budget-card .budget-disclaimer .disclaimer-icon{width:14px;height:14px;margin:0}.monthly-budget-card .budget-disclaimer>div{line-height:1.4}
+.trend-insight{align-items:center;margin:0 0 10px;background:#faf7f1;padding:9px 10px;gap:8px;font-size:11px}.trend-insight>div{line-height:1.5}.trend-insight-icon{flex:none;font-size:16px;line-height:1;display:grid;place-items:center}
+#dialog.help-dialog>.dialog-heading{margin:0;border-radius:9px 9px 0 0}
+.trend-insight .insight-category{display:inline-block;padding:0 6px;border-radius:4px;background:color-mix(in srgb,var(--insight-color) 16%,#fff);color:color-mix(in srgb,var(--insight-color) 70%,#000);font-weight:700}.trend-insight .insight-share{color:#30251f;font-weight:700}
+#dialog .help-doc footer{background:none;border:0;box-shadow:none;padding:4px 8px 0}
