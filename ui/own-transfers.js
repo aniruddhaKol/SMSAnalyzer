@@ -38,6 +38,17 @@ function classifyOwnedTransfers(records,config){
   const ppf=accounts.filter(a=>a.bank===debit.source.key&&a.type==='ppf'),receipts=active.filter(c=>eligible(c)&&c.source.key===debit.source.key&&/\bPPF\b[\s\S]*\bdeposited\b/i.test(c.body)&&Math.abs(currencyAmount(c.body)-debit.debit)<.005&&Math.abs(c.date-debit.date)<=2*3600000);
   if(ppf.length===1&&receipts.length===1){own(debit,'Confirmed own PPF deposit receipt and owner name');own(receipts[0],debit.ownMatch);debit.isInvestment=true;}
  }
+ // A bank's transfer-initiation SMS (e.g. a YONO OTP) that names an exact amount from one saved account to another
+ // confirms the matching receipt as a self-transfer, even when the sending bank sends no debit alert.
+ // Requires both accounts registered, an exact amount, the receipt within 30 minutes after, and a single match.
+ const intentPattern=/\btransfer\s+of\s+(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d+)?)\s+from\s+(?:a\/?c|account)\s*(?:no\.?\s*)?[x*]*(\d{4})\b[\s\S]{0,60}?\bto\b[\s\S]{0,40}?(?:a\/?c|account)\s*(?:no\.?\s*)?[x*]*(\d{4})\b/i;
+ for(const intent of records){
+  const match=intentPattern.exec(intent.body);if(!match)continue;
+  const amount=Number(match[1].replace(/,/g,'')),from=match[2],to=match[3];
+  if(!(amount>0)||from===to||!accounts.some(a=>a.last4===from&&a.bank===intent.source.key)||!accounts.some(a=>a.last4===to))continue;
+  const receipts=active.filter(c=>c.credit>0&&!c.debit&&eligible(c)&&confirmedOwnAccount(c,config)&&c.sourceAccount===to&&Math.abs(c.credit-amount)<.005&&c.date>=intent.date-60000&&c.date-intent.date<=30*60000);
+  if(receipts.length===1&&!receipts[0].ownMatch)own(receipts[0],"Confirmed transfer between saved accounts in the sending bank's transfer SMS");
+ }
  // A confirmed self-transfer is evidence for its opposite bank alert even when
  // that bank/account has not separately been registered. Never infer from amount alone.
  const byReference=new Map();

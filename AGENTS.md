@@ -61,4 +61,4 @@ There is no separate permission screen. The welcome screen asks for SMS access, 
 
 ## Cards and owner name
 
-Detected credit and debit cards label spend sources only; keep them out of own-transfer matching so card-bill payments keep their card-settlement treatment and totals do not change. The owner name is suggested from identity-SMS greetings and saved only after explicit confirmation.
+A sending bank's transfer SMS (for example a YONO OTP) that names an exact amount between two saved accounts confirms the matching receipt, within 30 minutes, as a self-transfer even without a debit alert; never infer from amount alone. Detected credit and debit cards label spend sources only; keep them out of own-transfer matching so card-bill payments keep their card-settlement treatment and totals do not change. The owner name is suggested from identity-SMS greetings and saved only after explicit confirmation.
