@@ -59,6 +59,10 @@ Versions run x.y.0 to x.y.49, then the next build is x.(y+1).0 (v0.1.174 was fol
 
 There is no separate permission screen. The welcome screen asks for SMS access, with the on-device disclosure line, and the user stays on it until access is granted. After a permanent denial its button becomes Open settings. Revoking access returns the app to the welcome screen.
 
+## Built-in categories
+
+Built-in spend categories are appended only, never reordered: rules store them by index ("0"-"9") and message groups by topic index. Grocery, Legal, Entertainment and Educational (v0.2.6) sit after Others. A custom category with one of those names folds into the built-in on load: its colour, icon and spend setting move across and its rule references re-point. Catalogue "Education" maps to Educational. Category tiles have no delete control.
+
 ## Cards and owner name
 
 A sending bank's transfer SMS (for example a YONO OTP) that names an exact amount between two saved accounts confirms the matching receipt, within 30 minutes, as a self-transfer even without a debit alert; never infer from amount alone. Detected credit and debit cards label spend sources only; keep them out of own-transfer matching so card-bill payments keep their card-settlement treatment and totals do not change. The owner name is suggested from identity-SMS greetings and saved only after explicit confirmation.
