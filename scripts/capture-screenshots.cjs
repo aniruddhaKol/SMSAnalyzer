@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 (async()=>{
  const root=path.resolve(__dirname,'..'),output=path.join(root,'docs','screenshots');fs.mkdirSync(output,{recursive:true});
  const browser=await chromium.launch({channel:process.env.SCREENSHOT_BROWSER||'msedge',headless:true});
- const page=await browser.newPage({viewport:{width:393,height:852},deviceScaleFactor:2,timezoneId:'Asia/Kolkata'});
+ const page=await browser.newPage({viewport:{width:360,height:640},deviceScaleFactor:3,timezoneId:'Asia/Kolkata'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.clock.setFixedTime(new Date('2026-10-27T12:00:00+05:30'));
  await page.addInitScript(()=>localStorage.setItem('smsanalyzer.settings',JSON.stringify({started:true,theme:'wood',range:30,durationVersion:1,budget:50000,payeeScope:'all'})));
@@ -25,7 +25,7 @@ const fs=require('node:fs'),path=require('node:path');
  });
  await page.evaluate(()=>document.fonts.ready);
  const version=await page.evaluate(()=>APP_VERSION);
- fs.writeFileSync(path.join(output,'capture-info.json'),JSON.stringify({version,viewport:{width:393,height:852},pixelDensity:2,data:'Synthetic SMS only',clock:'2026-10-27T12:00:00+05:30',nativeSystemBars:false},null,2)+'\n');
+ fs.writeFileSync(path.join(output,'capture-info.json'),JSON.stringify({version,viewport:{width:360,height:640},pixelDensity:3,data:'Synthetic SMS only',clock:'2026-10-27T12:00:00+05:30',nativeSystemBars:false},null,2)+'\n');
  const capture=async(file,screen,theme,section=false)=>{await page.evaluate(({screen,theme,section})=>{prefs.theme=theme;go(screen);if(section){const main=document.querySelector('main'),card=document.querySelector('.merchants-card');main.scrollTop+=card.getBoundingClientRect().top-main.getBoundingClientRect().top;}},{screen,theme,section});await page.evaluate(async()=>{
   const sources=new Set([...document.images].map(img=>img.currentSrc||img.src));
   for(const element of document.querySelectorAll('*'))for(const pseudo of [null,'::before','::after']){
@@ -38,6 +38,6 @@ const fs=require('node:fs'),path=require('node:path');
  await page.evaluate(()=>{payeeView='top';});await capture('top-payee.png','home','stone',true);
  await page.evaluate(()=>{payeeView='latest';render();});await capture('latest-payments.png','home','stone',true);
  await capture('categories.png','categories','brick');await capture('trends.png','insights','wood');
- await capture('alerts.png','alerts','brick');await capture('settings.png','settings','stone');await capture('learning-centre.png','training','wood');
- await browser.close();if(errors.length)throw Error(errors.join('\n'));console.log('Captured eight current-source screens using synthetic SMS only.');
+ await capture('settings.png','settings','stone');await capture('learning-centre.png','training','wood');
+ await browser.close();if(errors.length)throw Error(errors.join('\n'));console.log('Captured seven current-source screens using synthetic SMS only.');
 })().catch(e=>{console.error(e);process.exit(1)});
