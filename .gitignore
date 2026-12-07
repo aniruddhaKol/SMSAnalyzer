@@ -29,6 +29,7 @@ node_modules/
 !/docs/screenshots/
 !/docs/v0.1.54-guide.md
 !/docs/SCREENSHOTS.md
+!/docs/video-thumbnail.jpg
 !/docs/release-v0.1.54.md
 
 .DS_Store
