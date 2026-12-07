@@ -476,7 +476,6 @@ button:enabled.ui-pressed,a.ui-pressed,summary.ui-pressed,[role=button].ui-press
 
 .alert-sms-row{width:100%;text-align:left;background:transparent;color:inherit;border-radius:4px}.alert-sms-row:nth-child(even){background:#e8e2d744}.alert-empty{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 4px}.alert-empty>span{color:#786859}.alert-empty p{margin:0}
 
-/* Alerts reuse Home notice surfaces: red status, green guidance{background:#fff0d9;border-left:3px solid #d29342;color:#73451f;font-size:11px}
 .learning-review .learn-review-controls{margin-left:auto;justify-content:flex-end}
 
 .category-list-guidance .transfer-disclaimer{margin-top:0}
