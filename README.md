@@ -2,7 +2,7 @@
 
 Android SMS insights and local learning by **Aniruddha DuttaChowdhury** · **ADChowdhury**.
 
-**Latest source version:** 0.2.0 · **Application ID:** `app.adc.smsanalyzer`
+**Latest source version:** 0.2.9 · **Application ID:** `app.adc.smsanalyzer`
 
 [Latest published APK](https://github.com/aniruddhaKol/SMSAnalyzer/releases/latest) · [Published v0.2.0 release notes](docs/release-v0.2.0.md) · [Screenshot details](docs/SCREENSHOTS.md)
 
@@ -10,9 +10,15 @@ Latest changes are described in [the v0.2.0 release notes](docs/release-v0.2.0.m
 
 SMSAnalyzer reads permitted inbox messages on the device, identifies payments and credits, groups spending, and lets you correct classifications through a Learning Centre. The interface follows the TaskVilla Wood, Stone, Brick and BookShelves themes.
 
+## Video
+
+[![SMSAnalyzer demo video](https://img.youtube.com/vi/Qo0RJZTIqkY/hqdefault.jpg)](https://youtu.be/Qo0RJZTIqkY)
+
+[Watch the SMSAnalyzer demo on YouTube](https://youtu.be/Qo0RJZTIqkY)
+
 ## Screenshots
 
-These are actual v0.1.172 interface renders with **synthetic sample SMS** and a ₹50,000 sample budget, not a real inbox. Native Android system bars are not included. Select an image to see it at full resolution.
+These are actual v0.2.9 interface renders with **synthetic sample SMS** and a ₹50,000 sample budget, not a real inbox. Native Android system bars are not included. Select an image to see it at full resolution.
 
 | Home overview · Wood | Top payee · Stone |
 | --- | --- |
@@ -22,13 +28,13 @@ These are actual v0.1.172 interface renders with **synthetic sample SMS** and a 
 | --- | --- |
 | <img src="docs/screenshots/latest-payments.png" alt="Individual outgoing payments ordered by transaction date, with the period toggle hidden" width="300"> | <img src="docs/screenshots/categories.png" alt="Category tags and debit and credit totals in the Brick theme" width="300"> |
 
-| Trends · Wood | Alerts · Brick |
+| Trends · Wood | Settings · Stone |
 | --- | --- |
-| <img src="docs/screenshots/trends.png" alt="Expense trend with first-spend, budget-reached and current markers, and the Spend by source donut with Gross and Net tabs" width="300"> | <img src="docs/screenshots/alerts.png" alt="Suspicious-message flag, upcoming bills with the receipt icon and subscription notices" width="300"> |
+| <img src="docs/screenshots/trends.png" alt="Expense trend with first-spend, budget-reached and current markers, and the Spend by source donut with Gross and Net tabs" width="300"> | <img src="docs/screenshots/settings.png" alt="Settings with default period, monthly budget, themes and training entry" width="300"> |
 
-| Settings · Stone | Learning Centre · Wood |
-| --- | --- |
-| <img src="docs/screenshots/settings.png" alt="Settings with default period, monthly budget, themes and training entry" width="300"> | <img src="docs/screenshots/learning-centre.png" alt="Learning progress and compact review and management controls" width="300"> |
+| Learning Centre · Wood |
+| --- |
+| <img src="docs/screenshots/learning-centre.png" alt="Learning progress and compact review and management controls" width="300"> |
 
 ## Features
 
