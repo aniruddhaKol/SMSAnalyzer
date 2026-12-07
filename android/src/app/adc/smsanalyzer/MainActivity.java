@@ -29,7 +29,11 @@ public class MainActivity extends Activity {
   if(android.os.Build.VERSION.SDK_INT>=35){
    // Android 15+ draws edge to edge; keep content clear of system bars, cutouts and keyboard, with black behind the bars.
    getWindow().getDecorView().setBackgroundColor(0xff000000);
-   findViewById(android.R.id.content).setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets s=i.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());v.setPadding(s.left,s.top,s.right,s.bottom);return i;});
+   findViewById(android.R.id.content).setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets s=i.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());v.setPadding(s.left,s.top,s.right,s.bottom);return android.view.WindowInsets.CONSUMED;});
+  }
+  if(android.os.Build.VERSION.SDK_INT>=33){
+   // Target 36: Android 16 no longer calls onBackPressed.
+   getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::handleBack);
   }
   web.getSettings().setJavaScriptEnabled(true);
   web.getSettings().setAllowFileAccess(true);
@@ -139,7 +143,8 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void appSettings(){runOnUiThread(()->startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));}
  }
  @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==7){boolean blocked=!allowed()&&!shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS);getSharedPreferences("settings",0).edit().putBoolean("smsBlocked",blocked).apply();if(allowed())loadSms();else notifyError(blocked?"SMS access is off. Tap Open settings and allow SMS.":"SMS access is needed to analyse your messages.");}}
- @Override public void onBackPressed(){web.evaluateJavascript("window.goBack ? window.goBack() : false",result->{if("false".equals(result))finish();});}
+ @Override public void onBackPressed(){handleBack();}
+ private void handleBack(){web.evaluateJavascript("window.goBack ? window.goBack() : false",result->{if("false".equals(result))finish();});}
  @Override protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("window.checkAccess && window.checkAccess()",null);}
 }
 
