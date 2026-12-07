@@ -36,22 +36,49 @@ These are actual v0.2.9 interface renders with **synthetic sample SMS** and a �
 
 ## Features
 
-- Home spending and credit summaries, previous-period comparison and monthly budget. Categories can be excluded from spending and the monthly budget; EMI and Transfers are excluded by default.
-- **Top payee** aggregates identified recipients for All time or the selected period. **Latest payments** shows individual outgoing payments, newest first, with five more records per Load more action. Its period toggle is hidden; returning to Top payee restores the previous selection.
-- Latest payments uses an extracted transaction date/time when supported and labels SMS received-time fallback. Existing duplicate and payment-treatment rules exclude duplicate notices, internal movements and non-payments.
-- Category amounts, source SMS previews, spending trends, bill/OTP/spam estimates and bank/merchant icons.
-- Learning Centre under Settings: correct recipients, categories, income and self-transfers; preview historical matches; save reusable rules or individual corrections; undo saved corrections; add custom categories.
-- Owned accounts can be saved with account types and aliases, or detected from repeated source-account transaction evidence. Credit and debit cards are detected from repeated spend alerts on different days; they label spend sources but never take part in own-transfer matching. Your name is suggested from greetings in identity SMS (Aadhaar, CKYC, Income Tax, EPFO) and saved only after you confirm it. Internal transfers between verified owned accounts are excluded from both spending and income; uncertain transfers remain Others.
-- An offline catalogue includes 1,520 institution entries, including historical names. Official logos are bundled where retrieved; other entries use neutral bank symbols. Bank and account-type selectors are alphabetically sorted.
-- Bills due includes detected upcoming dates beyond the current week and opens the original SMS; bill rows use the 🧾 receipt icon.
-- Trends: the Expense trend marks the first spend, the day the monthly budget was reached and today; tap a dot for its date, cumulative amount and budget percentage. **Spend by source** shows a donut of the current month's spend per card or account, with **Gross Spend** (every debit, including EMI, transfers and card-bill payments, excluding self transfers and duplicates) and **Net Spend** (spend as counted on Home) tabs. Home notice cards use painted icon edges and number glyph bounds for optical alignment.
-- Conservative multipart reconstruction and related-message learning. Separate messages are not merged merely because they arrive together.
-- Pull to refresh; long-press displayed SMS content to copy the full message. Dropdowns dismiss on outside taps. Buttons show a matching pressed bevel before activation.
-- Categories uses a donut for SMS category-tag shares; Home uses expense amounts. Unified Travel and Food & Dining choices preserve existing corrections.
-- Learning management provides Recipients, My accounts, Rules and Categories tabs. Custom categories support names, emoji and colours; default names remain fixed. Bill and flagged-SMS lists reuse category review/editing.
-- Fast startup: Home opens from the saved analysis in about a second. When new SMS, rules or catalogue rows arrive, the saved analysis is shown at once and only the missing SMS are read; the full analysis then refreshes Home in the background. Large cache payloads are read in bounded chunks to avoid Android SQLite cursor limits.
-- Merchant and payee lookups are indexed once per catalogue load, so a full analysis of about 5,000 SMS takes around a second on a current phone.
-- Bank and merchant catalogues sync silently from a public Supabase catalogue at most once every 24 hours. Only the catalogue's last-updated time is sent; no SMS or personal data leaves the phone.
+### 🔒 Private and free
+- 📱 Every SMS is analysed on the phone. Nothing is uploaded; no sign-in or account.
+- 🚫 No ads, analytics, tracking or subscriptions.
+- ✋ Read-only: the app never sends, deletes, blocks or forwards SMS.
+
+### 🏠 Home at a glance
+- 💸 Spend and 💰 credits for any period, compared with the previous period.
+- 🎯 Monthly budget with a live gauge and the amount left or over.
+- 🏷️ Spend by category, ⏰ upcoming bills, 👥 top payees and 🧾 latest payments.
+- 🔄 Pull to refresh; ⚡ Home opens from the saved analysis in about a second, even with thousands of SMS.
+
+### 🤖 Automatic detection
+- 💳 Payments and credits from bank, card, UPI and wallet alerts, with amount, payee and transaction date.
+- 🏦 Bank accounts and 💳 credit/debit cards detected from repeated transactions.
+- 🔁 Self transfers between your own accounts, matched by account, amount and reference, or by your bank's transfer SMS. Never counted as spend or income.
+- 🧾 Credit-card bill payments kept under Transfers, so card spends are not counted twice.
+- ♊ Duplicate alerts for one transaction are counted once.
+- 🔐 OTPs never count as spend; 🚨 suspicious SMS are flagged as Spam & Fraud.
+- 👤 Your name suggested from identity SMS (Aadhaar, CKYC and similar), saved only after you confirm.
+
+### 🗂️ Categories
+- 🍽️ Food & Dining, 🛒 Grocery, 🛍️ Shopping, 🎁 Orders, 🧾 Bills & Utilities, 📅 EMI, 🧭 Travel, 🎭 Entertainment, 🎓 Educational, ⚖️ Legal, 🏥 Healthcare, 📈 Investments, 🪙 Salary, 💱 Transfers and more.
+- ➕ Custom categories with your own name, emoji and colour.
+- 🧮 Any category can be excluded from spend and budget; EMI and Transfers are excluded by default.
+- 📊 Category share donut; only categories with SMS are shown, plus Credits and Debits.
+
+### 📈 Trends
+- 📉 Expense trend marking first spend, the day the budget was reached and today. Tap a dot for details.
+- 💳 Spend by source per card or account, with **Gross Spend** and **Net Spend** tabs.
+- 📆 Weekday and category charts, and the top category of the period.
+
+### 🧠 Learning Centre
+- ✏️ Correct a payee, category, income or self transfer once; similar SMS follow your rule.
+- 👀 Preview matching SMS before saving, and undo any saved correction.
+- 🛠️ Manage recipients, accounts, rules and categories in one place.
+
+### 🌐 Banks and merchants
+- 🏛️ Offline catalogue of 1,500+ banks and institutions, with official logos where available.
+- 🔄 Names and logos update silently from a public catalogue at most once a day. Only the last-update date is sent.
+
+### 🎨 Look and feel
+- 🪵 Wood, 🧱 Brick, 🪨 Stone and 📚 BookShelves themes.
+- 📋 Long-press any SMS to copy it.
 
 ## Data and privacy
 
