@@ -26,6 +26,11 @@ public class MainActivity extends Activity {
   if(android.os.Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(true);
   getWindow().setStatusBarColor(0xff000000); getWindow().setNavigationBarColor(0xff000000);
   web=new WebView(this); setContentView(web);
+  if(android.os.Build.VERSION.SDK_INT>=35){
+   // Android 15+ draws edge to edge; keep content clear of system bars, cutouts and keyboard, with black behind the bars.
+   getWindow().getDecorView().setBackgroundColor(0xff000000);
+   findViewById(android.R.id.content).setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets s=i.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());v.setPadding(s.left,s.top,s.right,s.bottom);return i;});
+  }
   web.getSettings().setJavaScriptEnabled(true);
   web.getSettings().setAllowFileAccess(true);
   web.getSettings().setAllowContentAccess(false);
