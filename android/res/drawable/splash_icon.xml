@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash icon at Android's maximum: the 288dp icon area shows a 192dp circle, so the icon fills that circle (inset 16.67%). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="16.67%"><bitmap android:src="@drawable/app_icon" android:gravity="fill"/></inset>
