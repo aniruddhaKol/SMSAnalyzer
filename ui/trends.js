@@ -102,7 +102,7 @@ function trendsScreen(){const buckets=trendBuckets(),data=filtered(),breakdown=s
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-trend-series]');if(!button)return;
  const plot=button.closest('[data-trend-chart]'),label=plot.dataset.trendChart,name=button.dataset.trendSeries,hidden=hiddenTrendSeries(label),main=document.querySelector('main'),scroll=main.scrollTop;
- if(hidden.has(name))hidden.delete(name);else hidden.add(name);
+ if(hidden.has(name))hidden.delete(name);else{const shown=[...plot.querySelectorAll('[data-trend-series]')].filter(item=>!hidden.has(item.dataset.trendSeries));if(shown.length<=1){toast(label==='Amounts by category'?'Keep at least one category selected.':'Keep at least one day of the week selected.');return;}hidden.add(name);}
  const buckets=trendBuckets(),series=label==='Amounts by category'?trendCategorySeries(buckets):trendWeekdaySeries(buckets),replacement=document.createElement('div');replacement.innerHTML=multiSeriesLineChart(buckets,series,label);
  plot.querySelector('svg').replaceWith(replacement.querySelector('svg'));
  for(const item of plot.querySelectorAll('[data-trend-series]')){const shown=!hidden.has(item.dataset.trendSeries);item.setAttribute('aria-pressed',String(shown));item.setAttribute('aria-label',(shown?'Hide ':'Show ')+item.dataset.trendSeries);}
