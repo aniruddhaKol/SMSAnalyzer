@@ -63,9 +63,9 @@ let sourceSpendMode='gross';
 const sourceColors=['#f0a030','#2fae74','#8a63d6','#2f95d8','#e0507c','#d8b13c','#8798a6'];
 function grossSpendAmount(m){return m.duplicate||m.ignored||isSelfTransfer(m)?0:m.debit||0;}
 function spendSource(m){
- const sender=m.source||merchantIdentity(m.sender),bank=sender.label,last4=m.sourceAccount,token=value=>String(value||'').toLowerCase().replace(/bank|ltd|limited|[^a-z0-9]/g,'');
+ const sender=m.source||merchantIdentity(m.sender),bank=sender.label,last4=m.sourceAccount;
  if(last4){
-  const owned=training.accounts.filter(a=>a.last4===last4),account=owned.find(a=>token(lookupBank(a.bank)?.name||a.bank)===token(bank))||owned[0];
+  const account=ownedSpendAccount(m);
   if(account)return {key:'account:'+account.id,label:(account.name||lookupBank(account.bank)?.name||account.bank)+' ••'+last4,detail:accountTypeLabel(account.type)};
   return {key:'last4:'+sender.key+'|'+last4,label:bank+' ••'+last4,detail:'Not in My accounts'};
  }
@@ -80,12 +80,18 @@ function spendSourceSlices(rows,mode){
  return [...sorted.slice(0,sourceColors.length-1),{key:'others',label:'Other sources',detail:rest.length+' sources',amount:rest.reduce((sum,s)=>sum+s.amount,0)}];
 }
 function sourceSpendCard(now=new Date()){
- const slices=spendSourceSlices(monthlyBudgetRecords(now),sourceSpendMode),total=slices.reduce((sum,s)=>sum+s.amount,0);
+ const slices=spendSourceSlices(monthlyBudgetRecords(now),sourceSpendMode);if(slices.length&&slices.every(s=>sourceHiddenKeys.has(s.key)))sourceHiddenKeys.clear();const shown=slices.filter(s=>!sourceHiddenKeys.has(s.key)),total=shown.reduce((sum,s)=>sum+s.amount,0),allTotal=slices.reduce((sum,s)=>sum+s.amount,0);
  const tabs='<div class="trend-tabs source-tabs" role="group" aria-label="Spend measure">'+[['gross','Gross Spend'],['net','Net Spend']].map(([mode,label])=>'<button data-source-mode="'+mode+'" aria-pressed="'+(sourceSpendMode===mode)+'" class="'+(sourceSpendMode===mode?'selected':'')+'">'+label+'</button>').join('')+'</div>';
- let angle=0;const stops=slices.map((s,i)=>{const start=angle;angle+=s.amount/total*360;return sourceColors[i]+' '+start+'deg '+angle+'deg';});
- const body=total>0?'<div class="source-pie-layout"><div class="source-donut" role="img" aria-label="'+esc((sourceSpendMode==='gross'?'Gross':'Net')+' spend '+money(total)+': '+slices.map(s=>s.label+' '+Math.round(s.amount/total*100)+'%').join(', '))+'" style="background:conic-gradient('+stops.join(',')+')"><div class="source-donut-center"><small>'+(sourceSpendMode==='gross'?'Gross':'Net')+'</small><strong>'+compactMoney(total)+'</strong></div></div><div class="source-legend"><div class="source-total"><span>Total</span><b>'+money(total)+'</b></div>'+slices.map((s,i)=>'<div><span class="dot" style="background-color:'+sourceColors[i]+'"></span><span><strong>'+esc(s.label)+'</strong><small>'+esc(s.detail)+'</small></span><b>'+money(s.amount)+'</b><em>'+Math.round(s.amount/total*100)+'%</em></div>').join('')+'</div></div>':'<p class="muted">No debits detected this month.</p>';
+ let angle=0;const stops=slices.map((s,i)=>{if(sourceHiddenKeys.has(s.key))return null;const start=angle;angle+=s.amount/total*360;return sourceColors[i]+' '+start+'deg '+angle+'deg';}).filter(Boolean);
+ const body=allTotal>0?'<div class="source-pie-layout"><div class="source-donut" role="img" aria-label="'+esc((sourceSpendMode==='gross'?'Gross':'Net')+' spend '+money(total)+': '+shown.map(s=>s.label+' '+Math.round(s.amount/total*100)+'%').join(', '))+'" style="background:conic-gradient('+stops.join(',')+')"><div class="source-donut-center"><small>'+(sourceSpendMode==='gross'?'Gross':'Net')+'</small><strong>'+compactMoney(total)+'</strong></div></div><div class="source-legend"><div class="source-total"><span>Total</span><b>'+money(total)+'</b></div>'+slices.map((s,i)=>{const on=!sourceHiddenKeys.has(s.key);return '<div role="button" tabindex="0" class="source-toggle" data-source-key="'+esc(s.key)+'" aria-pressed="'+on+'" aria-label="'+(on?'Hide ':'Show ')+esc(s.label)+'"><span class="dot" style="background-color:'+sourceColors[i]+'"></span><span><strong>'+esc(s.label)+'</strong><small>'+esc(s.detail)+'</small></span><b>'+money(s.amount)+'</b><em>'+(on?Math.round(s.amount/total*100)+'%':'–')+'</em></div>';}).join('')+'</div></div>':'<p class="muted">No debits detected this month.</p>';
  return '<section class="card source-spend-card"><div class="split section-heading"><h2>Spend by source</h2><small class="trend-period-pill">'+ic('calendar')+'Current month</small></div>'+tabs+body+'</section>';
 }
+// Legend rows switch sources in and out of the donut; at least one must stay shown.
+const sourceHiddenKeys=new Set();
+function redrawSourceCard(card){const main=document.querySelector('main'),scroll=main.scrollTop,next=document.createElement('div');next.innerHTML=sourceSpendCard();card.replaceWith(next.firstElementChild);main.scrollTop=scroll;}
+function toggleSpendSource(row){const key=row.dataset.sourceKey;if(sourceHiddenKeys.has(key))sourceHiddenKeys.delete(key);else{const visible=[...row.closest('.source-legend').querySelectorAll('[data-source-key]')].filter(r=>!sourceHiddenKeys.has(r.dataset.sourceKey));if(visible.length<=1){toast('Keep at least one account selected.');return;}sourceHiddenKeys.add(key);}redrawSourceCard(row.closest('.source-spend-card'));}
+document.addEventListener('click',e=>{const row=e.target.closest('[data-source-key]');if(row)toggleSpendSource(row);});
+document.addEventListener('keydown',e=>{const row=e.target.closest?.('[data-source-key]');if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleSpendSource(row);}});
 document.addEventListener('click',e=>{const button=e.target.closest('[data-source-mode]');if(!button||button.dataset.sourceMode===sourceSpendMode)return;sourceSpendMode=button.dataset.sourceMode;const card=button.closest('.source-spend-card'),main=document.querySelector('main'),scroll=main.scrollTop,next=document.createElement('div');next.innerHTML=sourceSpendCard();card.replaceWith(next.firstElementChild);main.scrollTop=scroll;});
 function trendsScreen(){const buckets=trendBuckets(),data=filtered(),breakdown=spendBreakdown(data),spent=totalSpend(data),top=breakdown.indexOf(Math.max(...breakdown)),period={week:'Weekly',month:'Monthly',year:'Yearly'}[trendPeriod],caption={week:'Last 6 weeks',month:'Last 6 months',year:'Last 5 years'}[trendPeriod];
  const now=new Date(),month={start:new Date(now.getFullYear(),now.getMonth(),1).getTime(),end:now.getTime()};
