@@ -662,7 +662,7 @@ dialog:not(#analysis-overlay)>.dialog-heading{margin:calc(-1 * var(--popup-inset
 
 .empty-list-art+aside.analysis-disclaimer{margin-top:4px}
 
-.trend-tap-value{display:block;padding:6px 0;color:inherit;font-size:11px}.trend-tap-value:empty{display:none}
+.trend-tap-value{display:block;margin:2px 0 4px;padding:5px 8px;border:1px solid #d8cfc4;border-radius:5px;background:#f1ebe1;color:#30251f;font-size:11px}.line-chart circle.selected{stroke-width:3;fill:#fff8e6}.trend-tap-value:empty{display:none}
 
 .card.upcoming-bills-home{display:block;border:1px solid #d29342;border-left-width:3px}
 
