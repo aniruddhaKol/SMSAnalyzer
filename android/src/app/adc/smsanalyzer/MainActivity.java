@@ -16,7 +16,7 @@ public class MainActivity extends Activity {
  private WebView web;
  private volatile boolean reading;
  // Bump only when parsing/classification semantics change, not for UI-only releases.
- private static final String ANALYSIS_VERSION="0.2.6";
+ private static final String ANALYSIS_VERSION="0.2.12";
  private SmsArchive archive;
  private CatalogueStore catalogue;
  @Override public void onCreate(Bundle b) {
