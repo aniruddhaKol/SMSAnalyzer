@@ -3,7 +3,7 @@
 function clearPullIndicator(){const node=document.querySelector('.refresh-indicator:not(.leaving)');if(node){node.classList.add('leaving');setTimeout(()=>node.remove(),240);}}
 function refreshIndicator(offset=0,state=''){let node=document.querySelector('.refresh-indicator:not(.leaving)');if(!node){node=document.createElement('div');node.className='refresh-indicator';node.setAttribute('role','status');node.setAttribute('aria-label','Refresh SMS');node.innerHTML=ic('refresh');node.style.top=(document.querySelector('header').offsetHeight+4)+'px';document.querySelector('#app').append(node);requestAnimationFrame(()=>node.classList.add('shown'));}node.classList.toggle('ready',state==='ready');node.classList.toggle('spinning',state==='spinning');node.style.setProperty('--pull-offset',Math.min(28,offset*.3)+'px');node.style.setProperty('--pull-turn',(offset*4)+'deg');}
 function bindPullRefresh(){
- if(screen!=='home')return;
+ if(!['home','categories','insights'].includes(screen))return;
  const main=document.querySelector('main');
   let start=null,distance=0;
  const reset=()=>{start=null;distance=0;if(!loading)clearPullIndicator();};
