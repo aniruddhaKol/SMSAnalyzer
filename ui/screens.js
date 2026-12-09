@@ -150,6 +150,7 @@ function duePaid(m){return (prefs.paidBills||[]).includes(dueKey(m));}
 // Standing instructions, NACH, mandates, autopay and EMIs need 2 months; anything else needs 3.
 // Payments already sorted into a spending category (Travel, Food, Shopping, custom...) are not predicted; only bills, EMIs and unsorted debits are.
 const expectedDueCategories=['Bills & Utilities','EMI','Others'];
+const dueClosure=/\b(?:loan\s+(?:account\s+)?(?:has\s+been\s+|is\s+)?(?:closed|fore-?closed)|closure|fore-?clos\w*|no\s+objection|noc|last\s+emi|final\s+emi|paid\s+in\s+full|(?:mandate|auto-?pay|standing\s+instruction|nach|si)\b[^.]{0,60}\b(?:revoked|cancell?ed|stopped|deleted)|(?:revoke|cancel|stop)\b[^.]{0,40}\b(?:mandate|auto-?pay|standing\s+instruction))\b/i;
 function expectedDues(all,notices){
  const today=new Date();today.setHours(0,0,0,0);const start=today.getTime(),groups=new Map(),day=86400000;
  for(const m of all){if(m.duplicate||m.ignored||m.isOtp||!(m.debit>0)||m.customCategoryId||!expectedDueCategories.includes(spendNames[m.spendGroup]))continue;const key=(m.source?.key||merchantIdentity(m.sender).key)+'|'+(m.sourceAccount||'')+'|'+m.debit.toFixed(2),g=groups.get(key)||{rows:[],recurring:false};g.rows.push(m);g.recurring=g.recurring||/\b(?:standing\s+instruction|nach|e-?mandate|auto-?pay|emi)\b/i.test(m.body);groups.set(key,g);}
@@ -159,9 +160,12 @@ function expectedDues(all,notices){
   if(!g.recurring&&months.slice(-3).some(x=>x.count>1))continue;
   let run=1;for(let i=months.length-1;i>0&&months[i].index-months[i-1].index===1&&Math.abs(months[i].day-months[i-1].day)<=3;i--)run++;
   if(run<(g.recurring?2:3)||(prefs.ignoredExpected||[]).includes('expected|'+key))continue;
-  const last=months[months.length-1].m,ld=new Date(last.date),next=new Date(ld.getFullYear(),ld.getMonth()+1,Math.min(ld.getDate(),new Date(ld.getFullYear(),ld.getMonth()+2,0).getDate())).getTime();
-  if(next<start||next>start+35*day)continue;
-  if(notices.some(n=>merchantIdentity(n.sender).key===(last.source?.key||merchantIdentity(last.sender).key)&&Math.abs(n.due-next)<=5*day))continue;
+  const last=months[months.length-1].m,ld=new Date(last.date);let next=new Date(ld.getFullYear(),ld.getMonth()+1,Math.min(ld.getDate(),new Date(ld.getFullYear(),ld.getMonth()+2,0).getDate())).getTime();
+  const who=(String(last.payee?.label||'').toLowerCase().match(/[a-z]{4,}/)||[''])[0],loan=((last.body.match(/loan\s+a\/?c[^0-9]*[x*]*(\d{4,})/i)||[])[1]||'').slice(-6);
+  if(all.some(x=>x.date>last.date&&dueClosure.test(x.body)&&((who&&x.body.toLowerCase().includes(who))||(loan&&x.body.includes(loan)))))continue;
+  const source=last.source?.key||merchantIdentity(last.sender).key,covering=next=>notices.find(n=>merchantIdentity(n.sender).key===source&&Math.abs(n.due-next)<=5*day);
+  if(covering(next)&&duePaid(covering(next)))next=new Date(new Date(next).getFullYear(),new Date(next).getMonth()+1,new Date(next).getDate()).getTime();
+  if(next<start||next>start+40*day||covering(next))continue;
   out.push({...last,due:next,dueKind:'expected',expectedAmount:last.debit,predictKey:'expected|'+key});
  }
  return out;
@@ -182,7 +186,7 @@ function relatedDueSms(item,all=messages){const day=86400000;let rows;
  else{const key=dueKey(item),amount=loanInstalment(item,all),source=merchantIdentity(item.sender).key;rows=all.filter(m=>(isBillDueNotice(m)&&dueKey(m)===key)||(amount&&!m.duplicate&&m.debit>0&&Math.abs(m.debit-amount)<.005&&(m.source?.key||merchantIdentity(m.sender).key)===source&&m.date>=item.date-day&&m.date<=item.due+7*day)||(item.sourceKind==='card'&&m.cardSettlementAmount>0&&m.source?.key===source&&m.sourceAccount===item.sourceAccount&&m.date>=item.date));}
  const seen=new Set();return rows.sort((a,b)=>b.date-a.date).filter(m=>{const text=m.body.replace(/\s+/g,' ').trim()+'|'+new Date(m.date).toDateString();if(seen.has(text))return false;seen.add(text);return true;});}
 function dueName(m){const name=String(m.source?.label||m.sender);if(m.dueKind!=='renewal')return name;const brand=name.replace(/(?:PAY|INF|INFO|CARE|MCA|SVC|VOC|MRT)$/i,'')||name;return brand===brand.toUpperCase()?brand[0]+brand.slice(1).toLowerCase():brand;}
-function dueText(m){if(m.due==null)return 'Due unknown';const today=new Date();today.setHours(0,0,0,0);return (m.dueKind==='renewal'?(m.due<today.getTime()?'Expired ':'Expires '):m.dueKind==='expected'?'Expected ':'Due ')+date(m.due);}
+function dueText(m){if(m.due==null)return m.debit>0||m.cardSettlementAmount>0?'Paid '+date(m.date):renewalSuccess.test(m.body)?'Renewed '+date(m.date):'Due unknown';const today=new Date();today.setHours(0,0,0,0);return (m.dueKind==='renewal'?(m.due<today.getTime()?'Expired ':'Expires '):m.dueKind==='expected'?'Expected ':'Due ')+date(m.due);}
 function dueAmount(m){return m.expectedAmount||billNoticeAmount(m.body)||loanInstalment(m);}
 // Statement totals can include Dr./Cr.; minimum dues are not the bill total.
 function billNoticeAmount(body){
