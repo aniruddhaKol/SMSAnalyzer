@@ -68,6 +68,8 @@ function learningRecognition(m){
  if([3,4,5,8,9,10,11,13,15].includes(m.group))return groupNames[m.group];
  if(m.customCategoryId)return 'Custom category';
  if(!m.amount&&!m.credit&&/\b(?:failed|declined|unsuccessful|could not)\b/i.test(m.body))return 'Unsuccessful payment';
+ if(m.dueKind==='expected')return 'Expected recurring payment';
+ if(m.dueKind==='renewal'&&!m.spam)return 'Renewal reminder';
  if(m.due!==null&&!m.spam)return 'Dated bill notice';
  return '';
 }
