@@ -2,11 +2,9 @@
 
 Android SMS insights and local learning by **Aniruddha DuttaChowdhury** · **ADChowdhury**.
 
-**Latest source version:** 0.2.9 · **Application ID:** `app.adc.smsanalyzer`
+**Latest version:** 0.2.15 · **Application ID:** `app.adc.smsanalyzer`
 
-[Latest published APK](https://github.com/aniruddhaKol/SMSAnalyzer/releases/latest) · [Published v0.2.0 release notes](docs/release-v0.2.0.md) · [Screenshot details](docs/SCREENSHOTS.md)
-
-Latest changes are described in [the v0.2.0 release notes](docs/release-v0.2.0.md) and [v0.1.174](docs/release-v0.1.174.md).
+[Get it on Google Play](https://play.google.com/store/apps/details?id=app.adc.smsanalyzer) · [Screenshot details](docs/SCREENSHOTS.md)
 
 SMSAnalyzer reads permitted inbox messages on the device, identifies payments and credits, groups spending, and lets you correct classifications through a Learning Centre. The interface follows the TaskVilla Wood, Stone, Brick and BookShelves themes.
 
