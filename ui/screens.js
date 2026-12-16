@@ -16,6 +16,20 @@ document.addEventListener('click',e=>{const button=e.target.closest('button');if
 function currencyMatches(body){return [...body.matchAll(/(?:INR|Rs\.?|₹)\s*[:.]?\s*([\d,]+(?:\.\d{1,2})?)/gi)].map(m=>({value:Number(m[1].replace(/,/g,'')),start:m.index,end:m.index+m[0].length})).filter(m=>Number.isFinite(m.value));}
 function currencyAmount(body){return currencyMatches(body)[0]?.value||0;}
 function transactionAmount(body){const matches=currencyMatches(body);if(matches.length<2)return matches[0]?.value||bareBankTransactionAmount(body);const scored=matches.map(m=>{const before=body.slice(Math.max(0,m.start-40),m.start).toLowerCase(),after=body.slice(m.end,m.end+40).toLowerCase();let score=0;if(/(?:balance|bal|limit|outstanding)\s*[:.=-]?\s*$/.test(before))score-=10;if(/(?:debited|credited|paid|received|repayment|emi|instalments?|installments?)\s*(?:of|for|by|amount|is|:)?\s*$/.test(before))score+=5;if(/^\s*(?:has been |is |was )?(?:debited|credited|paid|received|repaid|deducted|collected)/.test(after))score+=5;return {...m,score};});scored.sort((a,b)=>b.score-a.score||a.start-b.start);return scored[0].value;}
+// Built-in spend category from the SMS wording when no merchant rule or correction applies.
+// Order matters: specific signals (school fees, groceries) come before broad ones (bill, shop).
+// Brand names match anywhere because UPI IDs glue them to other text (upiswiggy, zomatoonlineord); short words need whole-word matches.
+const spendKeywordRules=[
+ [9,/(?:byju|unacademy|vedantu|udemy|coursera|upgrad|aakash|fiitjee|physicswallah|vidyalaya)|\b(?:school|college|universit\w*|tuition|coaching|academy|admission|exam\s+fees?|course\s+fees?|semester)\b/],
+ [6,/(?:grocery|groceries|blinkit|bigbasket|bbnow|zepto|instamart|jiomart|dmart|foodmart|reliancefresh|smartbazaar|starbazaar)|\b(?:d-mart|more\s+retail|spencers?|reliance\s+fresh|smart\s+bazaa?r|star\s+bazaa?r|nature'?s\s+basket|kirana|dairy)\b/],
+ [0,/(?:swiggy|zomato|dominos|mcdonald|starbucks|haldiram|eatsure|dineout|food)|\b(?:restaurant|cafe|domino'?s|pizza|kfc|burger|bakery|biryani)\b/],
+ [8,/(?:netflix|hotstar|primevideo|spotify|youtube|bookmyshow|cinepolis|sonyliv|zee5|jiocinema|playstation)|\b(?:prime\s+video|pvr|inox|cinema|movies?|steam|xbox)\b/],
+ [7,/\b(?:advocate|lawyer|legal|court\s+fees?|notary|stamp\s+duty)\b/],
+ [4,/(?:irctc|redbus|makemytrip|goibibo|cleartrip|airbnb|indigo|vistara|spicejet|fastag|indianoil|iocl|hpcl|bpcl|jiobp)|\b(?:travel|booking|flights?|air\s*india|akasa|railways?|uber|ola|rapido|cab|metro|netc|toll|parking|petrol|diesel|fuel|indian\s+oil|jio-bp|hotel|oyo|yatra)\b|\bfor\s+[a-z]{2}\d{1,2}[a-z]{1,3}\d{3,4}\b/],
+ [2,/(?:electricity|bescom|cesc|wbsedcl|tsspdcl|apspdcl|tsnpdcl|kseb|msedcl|tatapower|torrentpower|broadband|indane|bharatgas|hpgas|tataplay|airtel|vodafone|bsnl|mtnl)|\b(?:bill|electric\w*|tata\s+power|adani\s+electricity|torrent\s+power|utility|fib(?:er|re)|water|gas|hp\s+gas|bharat\s+gas|lpg|recharge|prepaid|postpaid|dth|tata\s+play|jio|maintenance|society|premium)\b/],
+ [1,/(?:amazon|amzn|flipkart|meesho|myntra|ajio|nykaa|tatacliq|croma|decathlon|ikea|pantaloons|zudio|westside)|\b(?:shop\w*|tata\s+cliq|reliance\s+digital|purchase|mall|store|lifestyle|bata|\w*mart)\b/],
+];
+function spendKeywordGroup(text){return spendKeywordRules.find(([,pattern])=>pattern.test(text))?.[0]??5;}
 function analyzeRecord(m){
  const standard=standardSmsContext(m),b=m.body.toLowerCase(),otp=isOtpMessage(m.body)||/\b(?:password|pin)\b.{0,35}\b(?:changed|reset|incorrect|wrong)\b/.test(b);
  const loan=/\b(?:emi|loan|repayments?|instalments?|installments?)\b/.test(b);
@@ -33,7 +47,7 @@ function analyzeRecord(m){
  m.isOtp=isOtpMessage(m.body);
  m.credit=!otp&&settled&&credit&&(!explicitDebit||bankDeposit)?transactionAmount(m.body):0;
  m.amount=!otp&&settled&&!m.credit&&(explicitDebit||repayment)?transactionAmount(m.body):0;
- m.spendGroup=loan?3:/food|grocery|restaurant|swiggy|zomato|blinkit|bigbasket|zepto|cafe/.test(b)?0:/shop|amazon|flipkart|meesho|purchase|mart/.test(b)?1:/bill|electric|utility|broadband|water|recharge|prepaid|postpaid/.test(b)?2:/travel|booking|flight|air india|indigo|irctc|rail|uber|ola|cab/.test(b)?4:5;
+ m.spendGroup=loan?3:spendKeywordGroup(b);
  const promotional=/-P$/i.test(m.sender)||m.category==='Promotional'||/bonus points|reward.{0,30}wallet|shop now|redeem.{0,40}(?:stores|shopping)/.test(b);
  const government=/tax|aadhaar|passport|government|pan card|\btds\b|\bmorth\b|\bgovt\b|\bepfo\b/.test(b)||/-G$/i.test(m.sender)||/[-\s](?:vaahan|tcspsk|itdcpc|wbifms|epfoho|arwgov|wbgovt)[-\s]/i.test(m.sender);
  m.group=m.spam?11:otp?2:m.credit>0?1:loan||/insurance/.test(b)?7:investment?13:m.amount>0?0:promotional?6:government?8:/bill|electric|broadband|utility|recharge|prepaid|postpaid|pack valid|callcost/.test(b)?3:/order|package|delivery|delivered|shipped|india\s*post|inpost/.test(b)?4:/travel|booking|flight|rail|ticket/.test(b)?5:/health|hospital|pharmacy|lab report|medical/.test(b)?9:m.category==='Personal'?10:12;
