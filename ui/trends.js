@@ -97,10 +97,10 @@ document.addEventListener('keydown',e=>{const row=e.target.closest?.('[data-sour
 document.addEventListener('click',e=>{const button=e.target.closest('[data-source-mode]');if(!button||button.dataset.sourceMode===sourceSpendMode)return;sourceSpendMode=button.dataset.sourceMode;const main=document.querySelector('main'),scroll=main.scrollTop;render();document.querySelector('main').scrollTop=scroll;});
 // Balance sheet for the current calendar month: credits on the left, debits by category on the right (self transfers and duplicates left out).
 // Its own Gross/Net switch: Gross counts every debit; Net counts spend as Home does (excluded categories and accounts left out).
-let balanceSheetMode='gross';
+let balanceSheetMode='gross',balanceSheetExpanded=false;
 function balanceSheetCard(){
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1).getTime(),net=balanceSheetMode==='net';
- const rows=messages.filter(m=>m.date>=start&&m.date<=now.getTime()&&!m.duplicate&&!m.ignored&&!isSelfTransfer(m)),credits=new Map(),debits=new Map(),add=(map,key,value)=>map.set(key,(map.get(key)||0)+value);
+ const rows=messages.filter(m=>m.date>=start&&m.date<=now.getTime()&&!m.duplicate&&!m.ignored&&!isSelfTransfer(m)),credits=new Map(),debits=new Map(),add=(map,key,value)=>map.set(key,(map.get(key)||0)+value),rupees=value=>Math.round(value);
  for(const m of rows){
   if(m.credit>0)add(credits,m.incomeType==='salary'?'Salary & Income':'Other credits',m.credit);
   const paid=net?spendAmount(m):m.debit||0;
@@ -108,16 +108,17 @@ function balanceSheetCard(){
  }
  const receipts=[...credits].sort((a,b)=>b[1]-a[1]),sorted=[...debits].sort((a,b)=>b[1]-a[1]),payments=sorted.length>6?[...sorted.slice(0,5),['Other debits',sorted.slice(5).reduce((sum,x)=>sum+x[1],0)]]:sorted;
  const totalIn=receipts.reduce((sum,x)=>sum+x[1],0),totalOut=payments.reduce((sum,x)=>sum+x[1],0),balance=totalIn-totalOut,lines=Math.max(receipts.length,payments.length,1);
- const cells=(row,side)=>row?'<td>'+esc(row[0])+'</td><td class="bs-amount '+side+'">'+money(row[1])+'</td>':'<td></td><td></td>';
+ const cells=(row,side)=>row?'<td>'+esc(row[0])+'</td><td class="bs-amount '+side+'">'+money(rupees(row[1]))+'</td>':'<td></td><td></td>';
  const dates='<span class="bs-range">'+ic('calendar')+'<b>'+date(start)+'</b><svg class="bs-arrow" viewBox="0 0 24 8" aria-label="to"><path d="M1 4h21M18 1l4 3-4 3"/></svg><b>'+date(now.getTime())+'</b></span>';
  const toggle='<div class="bs-mode" role="group" aria-label="Balance sheet measure">'+[['gross','Gross'],['net','Net']].map(([mode,label])=>'<button data-balance-mode="'+mode+'" aria-pressed="'+(balanceSheetMode===mode)+'" class="'+(balanceSheetMode===mode?'selected':'')+'">'+label+'</button>').join('')+'</div>';
  return '<section class="card balance-sheet"><h2>Balance Sheet</h2><div class="bs-rule" aria-hidden="true"><i></i><em></em><b></b><em></em><i></i></div><div class="bs-period">'+dates+toggle+'</div>'+
   '<table><colgroup><col><col class="bs-col-amount"><col><col class="bs-col-amount"></colgroup><thead><tr><th colspan="2" class="bs-in">Receipts / Credits</th><th colspan="2" class="bs-out">Payments / Debits</th></tr></thead><tbody>'+
-  Array.from({length:lines},(_,i)=>'<tr>'+cells(receipts[i],'bs-in')+cells(payments[i],'bs-out')+'</tr>').join('')+
-  '</tbody><tfoot><tr><th class="bs-in">Total Receipts</th><td class="bs-amount bs-in">'+money(totalIn)+'</td><th class="bs-out">Total Payments</th><td class="bs-amount bs-out">'+money(totalOut)+'</td></tr></tfoot></table>'+
-  '<div class="bs-net '+(balance<0?'bs-deficit':'bs-surplus')+'"><span>Net Cash Movement ('+(balance<0?'Deficit':'Surplus')+')</span><b>'+money(Math.abs(balance))+'</b></div></section>';
+  Array.from({length:balanceSheetExpanded?lines:Math.min(lines,3)},(_,i)=>'<tr>'+cells(receipts[i],'bs-in')+cells(payments[i],'bs-out')+'</tr>').join('')+
+  '</tbody><tfoot><tr><th class="bs-in">Total Receipts</th><td class="bs-amount bs-in">'+money(rupees(totalIn))+'</td><th class="bs-out">Total Payments</th><td class="bs-amount bs-out">'+money(rupees(totalOut))+'</td></tr></tfoot></table>'+
+  (lines>3?'<button class="bs-more" data-balance-expand>'+(balanceSheetExpanded?'Show less':'Show all '+lines+' rows')+'</button>':'')+
+  '<div class="bs-net '+(balance<0?'bs-deficit':'bs-surplus')+'"><span>Net Cash Movement ('+(balance<0?'Deficit':'Surplus')+')</span><b>'+money(rupees(Math.abs(balance)))+'</b></div></section>';
 }
-document.addEventListener('click',e=>{const button=e.target.closest('[data-balance-mode]');if(!button||button.dataset.balanceMode===balanceSheetMode)return;balanceSheetMode=button.dataset.balanceMode;const card=button.closest('.balance-sheet'),next=document.createElement('div');next.innerHTML=balanceSheetCard();enhanceCurrency(next);card.replaceWith(next.firstElementChild);});
+document.addEventListener('click',e=>{const more=e.target.closest('[data-balance-expand]');if(more){balanceSheetExpanded=!balanceSheetExpanded;const card=more.closest('.balance-sheet'),next=document.createElement('div');next.innerHTML=balanceSheetCard();enhanceCurrency(next);card.replaceWith(next.firstElementChild);return;}const button=e.target.closest('[data-balance-mode]');if(!button||button.dataset.balanceMode===balanceSheetMode)return;balanceSheetMode=button.dataset.balanceMode;const card=button.closest('.balance-sheet'),next=document.createElement('div');next.innerHTML=balanceSheetCard();enhanceCurrency(next);card.replaceWith(next.firstElementChild);});
 function trendsScreen(){const buckets=trendBuckets(),data=filtered(),breakdown=spendBreakdown(data),spent=totalSpend(data),top=breakdown.indexOf(Math.max(...breakdown)),period={week:'Weekly',month:'Monthly',year:'Yearly'}[trendPeriod],caption={week:'Last 6 weeks',month:'Last 6 months',year:'Last 5 years'}[trendPeriod];
  const now=new Date(),month={start:new Date(now.getFullYear(),now.getMonth(),1).getTime(),end:now.getTime()};
  const tabs='<div class="trend-tabs" role="group" aria-label="Trend period">'+['week','month','year'].map(p=>'<button data-trend="'+p+'" aria-pressed="'+(trendPeriod===p)+'" class="'+(trendPeriod===p?'selected':'')+'">'+p[0].toUpperCase()+p.slice(1)+'</button>').join('')+'</div>';

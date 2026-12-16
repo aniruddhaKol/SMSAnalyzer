@@ -1,7 +1,7 @@
 // Aniruddha DuttaChowdhury · ADChowdhury. Home-only view over existing analysis.
 let payeeView='latest',latestPaymentLimit=5;
 // Pull-to-refresh starts every tab fresh: short lists, charts unzoomed, all series/sources shown, no selected points.
-function resetHomeLists(){merchantLimit=5;latestPaymentLimit=5;dueLimit=2;trendHiddenSeries.clear();sourceHiddenKeys.clear();trendChartViews.clear();}
+function resetHomeLists(){merchantLimit=5;latestPaymentLimit=5;dueLimit=2;trendHiddenSeries.clear();sourceHiddenKeys.clear();trendChartViews.clear();balanceSheetExpanded=false;}
 const paymentDateCache=new WeakMap();
 function paymentDate(m){
  if(paymentDateCache.has(m))return paymentDateCache.get(m);
