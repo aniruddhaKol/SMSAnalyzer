@@ -2,7 +2,7 @@
 
 Android SMS insights and local learning by **Aniruddha DuttaChowdhury** · **ADChowdhury**.
 
-**Latest version:** 0.2.16 · **Application ID:** `app.adc.smsanalyzer`
+**Latest version:** 0.2.17 · **Application ID:** `app.adc.smsanalyzer`
 
 [Get it on Google Play](https://play.google.com/store/apps/details?id=app.adc.smsanalyzer) · [Screenshot details](docs/SCREENSHOTS.md)
 
