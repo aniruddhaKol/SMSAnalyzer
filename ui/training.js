@@ -108,7 +108,7 @@ document.addEventListener('click',async e=>{const button=e.target.closest('butto
  if(action==='moreReview'){trainingLimit+=20;appendListPage(button,trainingSearchPage(),'.card:has(>.training-suggestion)');return;}
  if(action==='previewBack'){trainingPending=null;if(!restoreTrainingPreviewDraft()){if(!returnRulePatternToGroup()){document.querySelector('#dialog').close();render();}}}
  if(action==='removeCorrection')confirmTrainingRemoval('correction',button.dataset.id);
- if(action==='commit'){merchantLimit=5;if(!trainingPending)throw Error('Open a new preview.');await commitTrainingAsync(trainingPending);trainingPending=null;if(!finishIndividualCorrection()&&!returnRulePatternToGroup()){document.querySelector('#dialog').close();render();}toast('Training saved');}
+ if(action==='commit'){merchantLimit=4;if(!trainingPending)throw Error('Open a new preview.');await commitTrainingAsync(trainingPending);trainingPending=null;if(!finishIndividualCorrection()&&!returnRulePatternToGroup()){document.querySelector('#dialog').close();render();}toast('Training saved');}
  }catch(error){trainingError(error.message);}});
 function trainingError(message){const content=document.querySelector('#dialog[open] #dialog-content');if(!content){toast(message);return;}let error=content.querySelector('.training-error');if(!error){error=document.createElement('p');error.className='training-error';error.setAttribute('role','alert');content.prepend(error);}error.textContent=message;error.scrollIntoView({block:'nearest'});}
 

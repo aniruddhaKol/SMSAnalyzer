@@ -1,7 +1,7 @@
 // Aniruddha DuttaChowdhury · ADChowdhury. Home-only view over existing analysis.
-let payeeView='latest',latestPaymentLimit=5;
+let payeeView='latest',latestPaymentLimit=4;
 // Pull-to-refresh starts every tab fresh: short lists, charts unzoomed, all series/sources shown, no selected points.
-function resetHomeLists(){merchantLimit=5;latestPaymentLimit=5;dueLimit=2;trendHiddenSeries.clear();sourceHiddenKeys.clear();trendChartViews.clear();balanceSheetExpanded=false;}
+function resetHomeLists(){merchantLimit=4;latestPaymentLimit=4;dueLimit=2;trendHiddenSeries.clear();sourceHiddenKeys.clear();trendChartViews.clear();balanceSheetExpanded=false;}
 const paymentDateCache=new WeakMap();
 function paymentDate(m){
  if(paymentDateCache.has(m))return paymentDateCache.get(m);
@@ -29,7 +29,7 @@ function latestPaymentRows(){return latestPayments().slice(0,latestPaymentLimit)
 function payeeSectionBody(){if(payeeView==='top'){const data=payeeRecords(),ranked=rankedPayees(data);return merchantRows(data,ranked)+merchantMore(data,ranked)+transferSummary(data);}return smsDisclaimer('Showing latest payments first. Period filter is not applicable. SMS received time is used when a transaction date is unavailable; these entries show SMS time.')+latestPaymentRows()+(latestPayments().length>latestPaymentLimit?'<button class="merchant-more" data-action="morePayments">Load more</button>':'');}
 function openPayment(key){const m=messages.find(m=>recordKey(m)===key);if(!m)return;modal('<h2>Payment · '+esc(paymentName(m))+'</h2><p>'+esc(paymentDateLabel(m))+'</p>'+trainingSnippet(m,true)+'<p>'+esc(learningCategoryLabel(m))+'</p>'+smsDisclaimer('Original source SMS. Long-press the message to copy its full content.'));}
 document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(b?.dataset.paymentView){const top=document.querySelector('main').scrollTop;payeeView=b.dataset.paymentView==='latest'?'latest':'top';render();document.querySelector('main').scrollTop=top;return;}if(b?.dataset.action==='morePayments'){latestPaymentLimit+=5;appendListPage(b,payeeSectionBody(),'.latest-payment',document.querySelector('.merchants-card'));}
+ const b=e.target.closest('button');if(b?.dataset.paymentView){const top=document.querySelector('main').scrollTop;payeeView=b.dataset.paymentView==='latest'?'latest':'top';render();document.querySelector('main').scrollTop=top;return;}if(b?.dataset.action==='morePayments'){latestPaymentLimit+=4;appendListPage(b,payeeSectionBody(),'.latest-payment',document.querySelector('.merchants-card'));}
  if(b?.dataset.action==='paymentCategory'){const m=messages.find(m=>recordKey(m)===b.dataset.key);if(!m)return;const group=rankedPayees(messages).find(g=>g.records.some(r=>recordKey(r)===recordKey(m)));if(group){openPayeeCategory(recordKey(m));return;}capturePayeeCategoryOrigin(recordKey(m));payeeCategoryGroup={sender:paymentName(m),records:[m]};payeeCategoryDraft={category:m.customCategoryId||(m.isInvestment?'topic:13':m.isEmiRepayment?'3':m.spendGroup!==5?String(m.spendGroup):''),name:'',preview:false,limit:20};payeeCategoryForm();return;}
  if(!e.target.closest('button,input,select,a,label')){const row=e.target.closest('[data-payment]');if(row)openPayment(row.dataset.payment);}
 });

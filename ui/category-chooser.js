@@ -54,10 +54,9 @@ function enhanceCategorySelect(select) {
 
 function openCategoryChooser(select) {
     closeCategoryChooser();
-    const box = document.createElement('div');
+    // Its own modal <dialog>, so it sits in the top layer above any open dialog and covers the whole screen.
+    const box = document.createElement('dialog');
     box.className = 'category-chooser-overlay';
-    box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-label', 'Choose category');
     box.style.setProperty('--chrome', getComputedStyle(document.querySelector('#app')).getPropertyValue('--chrome'));
     const tiles = [...select.options].filter(o => o.value !== '' || o.textContent.trim()).map(option => {
@@ -69,7 +68,12 @@ function openCategoryChooser(select) {
         + '<div class="chooser-head"><h2>Choose category</h2><button type="button" class="dialog-x bevel" data-chooser-close aria-label="Close"><img class="ic action-icon themed-action-art" src="assets/close-wood.png" alt="" aria-hidden="true"></button></div>'
         + '<input type="search" class="chooser-search" placeholder="Search categories" aria-label="Search categories">'
         + '<div class="chooser-grid">' + tiles + '</div></div>';
-    (document.querySelector('#dialog[open]') || document.body).appendChild(box);
+    document.body.appendChild(box);
+    box.showModal();
+    box.addEventListener('cancel', e => {
+        e.preventDefault();
+        closeCategoryChooser();
+    });
     box.addEventListener('click', e => {
         if (e.target === box || e.target.closest('[data-chooser-close]')) {
             closeCategoryChooser();
@@ -93,7 +97,13 @@ function openCategoryChooser(select) {
 }
 
 function closeCategoryChooser() {
-    document.querySelector('.category-chooser-overlay')?.remove();
+    const box = document.querySelector('.category-chooser-overlay');
+    if (box) {
+        if (box.open) {
+            box.close();
+        }
+        box.remove();
+    }
 }
 
 // Any category select that appears (screens, dialogs, editors) is upgraded once; other selects are marked and left alone.
