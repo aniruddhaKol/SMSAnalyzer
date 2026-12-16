@@ -109,9 +109,9 @@ function balanceSheetCard(){
  const receipts=[...credits].sort((a,b)=>b[1]-a[1]),sorted=[...debits].sort((a,b)=>b[1]-a[1]),payments=sorted.length>6?[...sorted.slice(0,5),['Other debits',sorted.slice(5).reduce((sum,x)=>sum+x[1],0)]]:sorted;
  const totalIn=receipts.reduce((sum,x)=>sum+x[1],0),totalOut=payments.reduce((sum,x)=>sum+x[1],0),balance=totalIn-totalOut,lines=Math.max(receipts.length,payments.length,1);
  const cells=(row,side)=>row?'<td>'+esc(row[0])+'</td><td class="bs-amount '+side+'">'+money(row[1])+'</td>':'<td></td><td></td>';
- const dates=calendarPill(previousPeriodDate(start))+'<img class="date-range-art" src="assets/period-separator-wood.png" alt="to">'+calendarPill(previousPeriodDate(now.getTime()));
+ const dates='<span class="bs-range">'+ic('calendar')+'<b>'+date(start)+'</b><svg class="bs-arrow" viewBox="0 0 24 8" aria-label="to"><path d="M1 4h21M18 1l4 3-4 3"/></svg><b>'+date(now.getTime())+'</b></span>';
  const toggle='<div class="bs-mode" role="group" aria-label="Balance sheet measure">'+[['gross','Gross'],['net','Net']].map(([mode,label])=>'<button data-balance-mode="'+mode+'" aria-pressed="'+(balanceSheetMode===mode)+'" class="'+(balanceSheetMode===mode?'selected':'')+'">'+label+'</button>').join('')+'</div>';
- return '<section class="card balance-sheet"><h2>Balance Sheet</h2><div class="bs-rule" aria-hidden="true"><i></i><em></em><b></b><em></em><i></i></div><div class="bs-period"><div class="bs-dates">'+dates+'</div>'+toggle+'</div>'+
+ return '<section class="card balance-sheet"><h2>Balance Sheet</h2><div class="bs-rule" aria-hidden="true"><i></i><em></em><b></b><em></em><i></i></div><div class="bs-period">'+dates+toggle+'</div>'+
   '<table><colgroup><col><col class="bs-col-amount"><col><col class="bs-col-amount"></colgroup><thead><tr><th colspan="2" class="bs-in">Receipts / Credits</th><th colspan="2" class="bs-out">Payments / Debits</th></tr></thead><tbody>'+
   Array.from({length:lines},(_,i)=>'<tr>'+cells(receipts[i],'bs-in')+cells(payments[i],'bs-out')+'</tr>').join('')+
   '</tbody><tfoot><tr><th class="bs-in">Total Receipts</th><td class="bs-amount bs-in">'+money(totalIn)+'</td><th class="bs-out">Total Payments</th><td class="bs-amount bs-out">'+money(totalOut)+'</td></tr></tfoot></table>'+
