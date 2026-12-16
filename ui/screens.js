@@ -45,7 +45,7 @@ function analyzeRecord(m){
  if(isBillDueNotice(m)&&!otp)m.group=3;
  return describePayment(m);
 }
-function scheduledDebitNotice(body){return /\b(?:autopay|auto[- ]?debit|mandate)\b/i.test(body)&&/\bscheduled\s+(?:on|for)\b/i.test(body)&&!/\b(?:cancelled|canceled|revoked|failed|unsuccessful|declined)\b/i.test(body);}
+function scheduledDebitNotice(body){return /\b(?:autopay|auto[- ]?debit|mandate)\b/i.test(body)&&/\bscheduled\s+(?:on|for)\b|\bwill\s+be\s+(?:auto[- ]?)?debited\b/i.test(body)&&!/\b(?:cancelled|canceled|revoked|failed|unsuccessful|declined)\b/i.test(body);}
 // Renewals: plan, pack, policy or certificate expiry dates, including today/tonight/tomorrow.
 const renewalContext=/\b(?:plan|pack|validity|recharge|subscription|policy|insurance|certificate|pucc?|pollution|licen[cs]e|membership|fastag|registration)\b/i;
 function renewalExpiry(body,received){
@@ -63,7 +63,7 @@ function renewalExpiry(body,received){
 function renewalLabel(m){const vehicle=(m.body.match(/\b[A-Z]{2}\s?\d{1,2}\s?[A-Z]{1,3}\s?\d{3,4}\b/)||[''])[0].replace(/\s/g,'')||(/plan|pack|recharge|validity/i.test(m.body)?(m.body.match(/\b[6-9]\d{9}\b/)||[''])[0]:''),kind=/\bpucc?\b|pollution/i.test(m.body)?'PUC':/insurance|policy/i.test(m.body)?'Insurance':/registration/i.test(m.body)?'Registration':/licen[cs]e/i.test(m.body)?'Licence':/plan|pack|recharge|validity/i.test(m.body)?'Recharge':'Renewal';return kind+(vehicle?' · '+vehicle:'');}
 function explicitDueDate(body,received){
  const renewal=renewalExpiry(body,received);if(renewal!=null)return renewal;
- if(scheduledDebitNotice(body))body=body.replace(/\bscheduled\s+(?:on|for)\b/i,'due on');
+ if(scheduledDebitNotice(body))body=body.replace(/\bscheduled\s+(?:on|for)\b/i,'due on').replace(/\bwill\s+be\s+(?:auto[- ]?)?debited\b.{0,80}?\b(?:on|by)\b/i,'due on');
  if(!/\b(due|renew(?:s|al)?)\b/i.test(body))return null;
  const hit=body.match(/\b(?:due(?:\s+date)?(?:\s+(?:on|by|is))?|renews?(?:\s+on)?)\s*[:\-]?\s*(\d{1,2})[\s\-/]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:[\s\-/]+(\d{4}))?/i);
  if(!hit){const numeric=body.match(/\b(?:due(?:\s+date)?(?:\s+(?:on|by|is))?|renews?(?:\s+on)?)\s*[:\-]?\s*(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2}|\d{4}))?\b/i);if(!numeric)return null;const day=Number(numeric[1]),month=Number(numeric[2])-1,r=new Date(received);let year=numeric[3]?Number(numeric[3]):r.getFullYear();if(year<100)year+=2000;if(!numeric[3]&&month<r.getMonth()-6)year++;const d=new Date(year,month,day);return d.getFullYear()===year&&d.getMonth()===month&&d.getDate()===day?d.getTime():null;}
