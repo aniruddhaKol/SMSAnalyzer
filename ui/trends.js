@@ -96,6 +96,7 @@ document.addEventListener('click',e=>{const row=e.target.closest('[data-source-k
 document.addEventListener('keydown',e=>{const row=e.target.closest?.('[data-source-key]');if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleSpendSource(row);}});
 document.addEventListener('click',e=>{const button=e.target.closest('[data-source-mode]');if(!button||button.dataset.sourceMode===sourceSpendMode)return;sourceSpendMode=button.dataset.sourceMode;const main=document.querySelector('main'),scroll=main.scrollTop;render();document.querySelector('main').scrollTop=scroll;});
 // Balance sheet for the current calendar month: credits on the left, debits by category on the right (self transfers and duplicates left out).
+// Every debit category gets its own row; the card shows 3 rows until "Show all rows".
 // Its own Gross/Net switch: Gross counts every debit; Net counts spend as Home does (excluded categories and accounts left out).
 let balanceSheetMode='gross',balanceSheetExpanded=false;
 function balanceSheetCard(){
@@ -106,7 +107,7 @@ function balanceSheetCard(){
   const paid=net?spendAmount(m):m.debit||0;
   if(paid>0){const custom=m.customCategoryId&&training.categories.find(c=>c.id===m.customCategoryId);add(debits,custom?custom.name:spendNames[m.spendGroup]||'Others',paid);}
  }
- const receipts=[...credits].sort((a,b)=>b[1]-a[1]),sorted=[...debits].sort((a,b)=>b[1]-a[1]),payments=sorted.length>6?[...sorted.slice(0,5),['Other debits',sorted.slice(5).reduce((sum,x)=>sum+x[1],0)]]:sorted;
+ const receipts=[...credits].sort((a,b)=>b[1]-a[1]),payments=[...debits].sort((a,b)=>b[1]-a[1]);
  const totalIn=receipts.reduce((sum,x)=>sum+x[1],0),totalOut=payments.reduce((sum,x)=>sum+x[1],0),balance=totalIn-totalOut,lines=Math.max(receipts.length,payments.length,1);
  const cells=(row,side)=>row?'<td>'+esc(row[0])+'</td><td class="bs-amount '+side+'">'+money(rupees(row[1]))+'</td>':'<td></td><td></td>';
  const dates='<span class="bs-range">'+ic('calendar')+'<b>'+date(start)+'</b><svg class="bs-arrow" viewBox="0 0 24 8" aria-label="to"><path d="M1 4h21M18 1l4 3-4 3"/></svg><b>'+date(now.getTime())+'</b></span>';
