@@ -61,7 +61,7 @@ There is no separate permission screen. The welcome screen asks for SMS access, 
 
 ## Built-in categories
 
-Built-in spend categories are appended only, never reordered: rules store them by index ("0"-"9") and message groups by topic index. Grocery, Legal, Entertainment and Educational (v0.2.6) sit after Others. A custom category with one of those names folds into the built-in on load: its colour, icon and spend setting move across and its rule references re-point. Catalogue "Education" maps to Educational. Category tiles have no delete control.
+Built-in spend categories are appended only, never reordered: rules store them by index ("0"-"9") and message groups by topic index. Grocery, Legal, Entertainment and Educational (v0.2.6) sit after Others. People, Fuel, Rent, Electricity & Water, Mobile & Internet, Subscriptions, Insurance, Personal Care, Gifts, Cash Withdrawal, Bank Charges, Taxes, Card EMI and Refunds (v0.2.18, spend 10-23, groups 21-34) follow. Transport wording (tolls, FASTag, cabs, metro) belongs to Travel; a custom "Transport" folds into Travel. UPI/bank transfers to a plain person name that no keyword places go to People; card spends never do. A custom category with one of those names folds into the built-in on load: its colour, icon and spend setting move across and its rule references re-point. Catalogue "Education" maps to Educational. Category tiles have no delete control.
 
 ## Cards and owner name
 

@@ -6,7 +6,11 @@ function referenceToken(text){const hit=text.match(/\b(?:UPI\s*(?:Ref(?:erence)?
 const payeeIdentityCache=new Map();
 function payeeIdentity(text){let found=payeeIdentityCache.get(text);if(!found){found=payeeIdentityUncached(text);if(payeeIdentityCache.size>50000)payeeIdentityCache.clear();payeeIdentityCache.set(text,found);}return {...found};}
 function payeeIdentityUncached(text){const key=text.toUpperCase().replace(/[^A-Z0-9]/g,'');const known=[[/^(?:AMAZON(?:INDI|INDIA|IN|PAY|PAYINDIA|RETAIL|SELLERSERVICES)?(?:PVTLTD|PRIVATELIMITED)?|AMZN(?:PAY)?)$/,'Amazon'],[/^SWIGGY(?:LIQU|LIQUOR|INSTAMART)?$/,'Swiggy'],[/^ZOMATO(?:LIMITED|LTD)?$/,'Zomato'],[/^BLINKIT/,'Blinkit'],[/^MEESHO(?:TECH|TECHNOLOGIES)?$/,'Meesho'],[/^AIRINDIA(?:L|LIMITED|LTD)?$/,'Air India'],[/^PVRINOX(?:LI|LIMITED|LTD)?$/,'PVR INOX'],[/^FLIPKART(?:INTERNET|PAYMENTS)?$/,'Flipkart'],[/^(?:AIRTEL|BHARTIAIRT?|BHARTIAIRTEL|AIRTELPREPAID|AIRTELRECHARGE)$/,'Airtel']];const alias=known.find(([pattern])=>pattern.test(key)),label=alias?alias[1]:catalogueMerchant(text)?.name||text.trim();const business=/shop|store|mart|enterprise|trader|limited|ltd|pvt/i.test(label);const person=!business&&(/^(?:md|mohd|mohammed|muhammad)\b/i.test(label)||/^mr\b|^mrs\b|^ms\b/i.test(label)||/\b(?:bera|biswa|biswas|majumd|majumdar|sarkar|bairagi|dutta|chowdhury|das)\b/i.test(label));const kind=/air india|airline|airways|indigo/i.test(label)?'airline':/zomato|swiggy|cafe|restaurant|dhaba|kitchen|biryani|vegit|eatery/i.test(label)?'eatery':person?'person':'shop';return {key:alias?alias[1].toUpperCase():key,label,kind};}
-function validPayee(text){return text&&text.length<=80&&/[a-z]/i.test(text)&&!/(?:\[account\]|\[recipient\]|\[sender\]|^loan\b|^your\b|^a\/?c\b|^account\b|balance|limit|not you|sms block|^\d|^rs\.?|^inr\b|^http|\{payeeName\})/i.test(text);}
+// "Sent Rs.30 to  on 16-12-26" has no name; the date must never become a payee or a rule name.
+function dateLikeText(text) {
+    return /^(?:on|dt|dated)\b|\b\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}\b/i.test(text);
+}
+function validPayee(text){return text&&text.length<=80&&/[a-z]/i.test(text)&&!dateLikeText(text)&&!/(?:\[account\]|\[recipient\]|\[sender\]|^loan\b|^your\b|^a\/?c\b|^account\b|balance|limit|not you|sms block|^\d|^rs\.?|^inr\b|^http|\{payeeName\})/i.test(text);}
 function mandateToken(body){if(!/\b(?:autopay|auto[- ]?debit|mandate)\b/i.test(body))return null;const hit=body.match(/\b(?:Refer\s+UM|UM|Mandate|Ref(?:erence)?)\s*(?:no\.?|number|id)?\s*[:#.-]?\s*([a-z0-9]{8,64})\b/i);return hit?hit[1].toUpperCase():null;}
 function extractPayee(body){
  const mandatePayee=/\b(?:autopay|auto[- ]?debit|mandate)\b/i.test(body)&&body.match(/\b(?:autopay|auto[- ]?debit|mandate)\b[\s\S]{0,100}?\b(?:towards|for)\s+([^\r\n]+?)(?=\s+(?:is scheduled|scheduled|on|ref|refer|regards)\b|[.;]|$)/i);
@@ -19,6 +23,17 @@ function extractPayee(body){
  const recipient=body.replace(/\b(Mr|Mrs|Ms)\./gi,'$1').match(/\b(?:transferred to|transfer to|trf to|sent\b[^\n]{0,120}?\bto)\s+([^\n]+?)(?=\s+(?:on|dt|via|ref(?:no|erence)?|a\/?c|ac|avl|available)\b|\.|$)/i);
  return recipient&&validPayee(recipient[1].trim())?payeeIdentity(recipient[1]):null;
 }
+// UPI and bank transfers to a plain 2-4 word name ("RAVI CHAURASIA") count as People; business words keep it a merchant.
+function personLikeName(label) {
+    const name = String(label || '').replace(/^(?:mr|mrs|ms|md|mohd|dr|shri|smt)\.?\s+/i, '').trim();
+    if (!/^[a-z]+(?:\s+[a-z]+){1,3}$/i.test(name)) {
+        return false;
+    }
+    if (/\b(?:shop|store|stores|mart|enterprises?|traders?|trading|limited|ltd|pvt|private|services?|servi|cent(?:re|er)|fuels?|petroleum|medical|medicos?|pharma\w*|hospital|clinic|bank|travels?|tours?|agency|agencies|industries|foods?|hotel|restaurant|bazaa?r|electricals?|electronics|motors|automobiles|garments|jewell?ers|sweets|hardware|stationery|company|co|corporation|solutions|technologies|infotech|associates|and|the|rolls|kathi|bhandar|bhander|sanchar|saloon|salon|insuranc\w*|pg|golgappe?|globals?|motors?|dasakarma)\b/i.test(name)) {
+        return false;
+    }
+    return !catalogueMerchant(name);
+}
 function cardPaymentReceipt(body){return /\bcredit\s+card\b/i.test(body)&&/\bpayment\b[\s\S]{0,100}\breceived\b[\s\S]{0,50}\b(?:towards|for|on)\b/i.test(body)&&!/\b(?:refund|reversal|cashback|failed|declined)\b/i.test(body);}
 function describePayment(m){
  m.debit=m.amount;
@@ -29,6 +44,9 @@ function describePayment(m){
  m.reference=referenceToken(m.body);
  if(beneficiaryConfirmation(m.body)){m.credit=0;m.amount=0;m.debit=0;m.confirmationAmount=transactionAmount(m.body);m.sourceAccount=null;}
  m.payee=extractPayee(m.body);
+ if (m.spendGroup === 5 && m.payee && (m.payee.kind === 'person' || (!/\bcard\b/i.test(m.body) && personLikeName(m.payee.label)))) {
+     m.spendGroup = 10;
+ }
  m.isEmiRepayment=m.debit>0&&m.loan&&/\b(?:emi|repayment|repaid|instalment|installment)\b|standing instruction[\s\S]*\bloan\b/i.test(m.body);
  m.isBankTransfer=m.debit>0&&!m.loan&&/\b(?:transferred|transfer|sent\s+(?:rs\.?|inr|₹)|neft|imps|rtgs|trf to)\b/i.test(m.body);
  const target=m.body.match(/\b(?:transferred to|transfer to|to\s+(?:(?:your|bene(?:ficiary)?)\s+)?(?:a\/?c|account))\b[\s\S]{0,120}/i);

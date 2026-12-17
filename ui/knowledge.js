@@ -470,7 +470,7 @@ function knowledgeMerchant(text){const key=knowledgeKey(text);return GENERIC_KNO
 const KNOWLEDGE_MATCHERS=GENERIC_KNOWLEDGE.merchants.map(entry=>({entry,patterns:entry.aliases.filter(a=>knowledgeKey(a).length>3&&!['apollo','reliance'].includes(knowledgeKey(a))).map(a=>new RegExp('(^|[^a-z0-9])'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)','i'))}));
 function knowledgeFromRecord(m){if(m.category==='Personal'&&!m.debit&&!m.credit)return null;if(m.payee)return knowledgeMerchant(m.payee.label)||null;const source=catalogueMerchant(m.sender,true);if(source){const entry=knowledgeMerchant(source.name);if(entry)return entry;}const text=m.body.replace(/https?:\/\/\S+/gi,'');return KNOWLEDGE_MATCHERS.find(e=>e.patterns.some(p=>p.test(text)))?.entry;}
 
-const catalogueCategoryMappings={Fashion:'Shopping',Beauty:'Shopping','Food delivery':'Food & Dining',Telecom:'Bills & Utilities',Electronics:'Shopping',Pharmacy:'Healthcare','Home & furniture':'Shopping',Payments:'Others',Education:'Educational',Groceries:'Grocery'};
+const catalogueCategoryMappings={Fashion:'Shopping',Beauty:'Shopping','Food delivery':'Food & Dining',Telecom:'Mobile & Internet',Electronics:'Shopping',Pharmacy:'Healthcare','Home & furniture':'Shopping',Payments:'Others',Education:'Educational',Groceries:'Grocery'};
 function catalogueCategoryName(name,config){
  if(config.categories.some(c=>c.name===name&&!c.id.startsWith('generic-')))return name;
  return catalogueCategoryMappings[name]||name;

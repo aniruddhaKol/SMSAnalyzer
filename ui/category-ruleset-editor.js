@@ -47,6 +47,10 @@ function readCategoryRulesetConfig(){
   return [r];
  });
  const addedEntities=entities.filter(e=>!v.entities.includes(e)),addedKeywords=keywords.filter(k=>!v.keywords.includes(k)),addedPatterns=patterns.filter(p=>!v.patterns.includes(p));
+ const dateEntity = addedEntities.find(e => dateLikeText(e));
+ if (dateEntity) {
+     throw Error('"' + dateEntity + '" looks like a date, not a name. Remove it.');
+ }
  if(addedEntities.length||addedKeywords.length||addedPatterns.length){
   if((v.treatment===null&&treatment==='__keep')||(v.direction===null&&direction==='__keep'))throw Error('Choose a treatment and direction for the new names or keywords.');
   const r={id:'l-'+Date.now(),type:'learning',name:state.group.name,kind:state.category==='action:own'?'own':'category',category:state.category,treatment:treatment==='__keep'?'unresolved':treatment,createdAt:Date.now(),future:future.checked,historyAll:history.checked,recurring:recurring.checked,existing:[],excluded:[],match:{entities:addedEntities,keywords:addedKeywords,senders:patch.senders||v.senders||[],accounts:patch.accounts||v.accounts||[],destination:patch.destination??v.destination??'',types:patch.types||v.types||[],amount:patch.amount??v.amount??0,direction:direction==='__keep'?'all':direction,pattern:addedPatterns[0]||'',senderOnly:false}};r.additionalMatches=addedPatterns.slice(1).map(pattern=>({...r.match,entities:[],keywords:[],pattern}));
