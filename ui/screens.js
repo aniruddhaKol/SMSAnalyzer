@@ -135,10 +135,17 @@ function comparisonFigures(current,window=analysisWindow()){
  const complete=earliest!==null&&earliest<=window.previousStart;
  return {current:Math.round(current*100)/100,previous,records:records.length,complete,percent:previous>0?(current-previous)/previous*100:null};
 }
-function previousPeriodDate(value){const d=new Date(value);return String(d.getDate()).padStart(2,'0')+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+'-'+d.getFullYear();}
+function previousPeriodDate(value){const d=new Date(value);return String(d.getDate()).padStart(2,'0')+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear();}
+// One capsule for a date range (calendar, from -> to), same shape as the Balance Sheet range.
+function periodRangePill(from, to) {
+    return '<span class="period-range-pill">' + ic('calendar')
+        + '<b>' + esc(from) + '</b>'
+        + '<svg class="period-range-arrow" viewBox="0 0 24 8" aria-label="to"><path d="M1 4h21M18 1l4 3-4 3"/></svg>'
+        + '<b>' + esc(to) + '</b></span>';
+}
 function spendingComparison(current,window=analysisWindow()){
  if(window.previousStart===null)return '<span class="trend-note neutral">All time · no previous period</span>';
- const f=comparisonFigures(current,window),range=calendarPill(previousPeriodDate(window.previousStart))+'<img class="date-range-art" src="assets/period-separator-wood.png" alt="to">'+calendarPill(previousPeriodDate(window.start-1));
+ const f=comparisonFigures(current,window),range=periodRangePill(previousPeriodDate(window.previousStart),previousPeriodDate(window.start-1));
  let text,tone='neutral',value='',glyph='';
  if(!f.records)text='No SMS loaded for the previous period';
  else if(rawMessages.length&&!f.complete)text='Previous period incompletely covered by loaded SMS';
