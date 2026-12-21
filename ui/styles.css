@@ -46,10 +46,10 @@ main>.card{margin-bottom:1px}.category-grid,.overview-stats,.themes,.contacts,.a
 
 /* v0.1.15: 2px section gaps, compact header inset and alternate merchant rows. */
 main{padding-top:2px}
-main>.card{margin-bottom:2px}
+main>.card{margin-bottom:var(--card-gap)}
 .category-grid,.overview-stats,.themes,.contacts,.action-row,.dialog-actions,nav{gap:2px}
 nav button{gap:2px}
-.overview-stats,.category-grid,.page-toolbar,.trend-tabs{margin-bottom:2px}
+.overview-stats,.category-grid{margin-bottom:var(--card-gap)}.page-toolbar,.trend-tabs{margin-bottom:2px}
 .merchants-card .merchant-row{padding-left:7px;padding-right:7px;border-radius:3px}
 .merchants-card .merchant-row:nth-of-type(even){background:#6546330c}
 
@@ -62,7 +62,7 @@ nav button{gap:2px}
 .spending-summary .credit-metric strong,.spending-summary .credit-metric small{color:#a7e7b3}
 .spending-summary .previous-total{display:block;margin-top:6px;font-size:9px;line-height:1.5;color:#efe3d2}
 .trend-note.higher{background:#f7ded7;color:#783426}.trend-note.lower{background:#deefd2;color:#294122}.trend-note.neutral{background:#e6dfd4;color:#554231}
-.settings{display:flex;flex-direction:column;gap:2px}
+.settings{display:flex;flex-direction:column;gap:var(--card-gap)}
 .settings>.card{margin:0;flex-shrink:0}
 
 /* v0.1.19: stable reload layout and matching financial category colours. */
@@ -74,7 +74,7 @@ main{animation:none}
 .category-tile.credit-tile h3,.category-tile.credit-tile .tile-count,.category-tile.credit-tile>small{color:#a7e7b3}
 .debit-tile .tile-icon{background:#ffb4a220!important;color:#ffb4a2!important}
 .credit-tile .tile-icon{background:#a7e7b320!important;color:#a7e7b3!important}
-.settings{row-gap:2px}.settings>.card{margin-top:0;margin-bottom:0}
+.settings{row-gap:var(--card-gap)}.settings>.card{margin-top:0;margin-bottom:0}
 
 /* v0.1.21: offline bank/card logos in recipient and source labels. */
 .merchant-avatar{background:#efe9df;color:#786859}
@@ -787,3 +787,5 @@ button.danger,.account-remove-confirm button.danger,.owned-account-row .account-
 .duration{--press-dark:color-mix(in srgb,currentColor 65%,#000 35%);--press-light:color-mix(in srgb,currentColor 15%,#fff 85%)}
 .duration>summary:active,.duration>summary.ui-pressed{transform:none!important;filter:none!important;box-shadow:none!important}
 .duration:has(>summary:active),.duration:has(>summary.ui-pressed){transform:translateY(2px);filter:brightness(.96);box-shadow:inset 0 2px 4px var(--press-dark),inset 0 -1px 1px var(--press-light);border-color:var(--press-dark) var(--press-light) var(--press-light) var(--press-dark)}
+/* One visible gap between all stacked cards (Home, Categories, Financials, SMS lists). */
+:root{--card-gap:3.5px}
