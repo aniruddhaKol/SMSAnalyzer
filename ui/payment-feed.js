@@ -25,12 +25,50 @@ function paymentName(m){return m.payee?.label||m.sourceCard||m.source.label;}
 function paymentSource(m){return (m.sourceCard?m.sourceCard+' · ':'')+m.source.label+' '+(m.sourceKind||'account')+(m.sourceAccount?' · ••'+m.sourceAccount:'');}
 function paymentDateLabel(m){const stamp=paymentDate(m);return (stamp.hasTime?smsDateTime(stamp.value):date(stamp.value)+' · time unavailable')+(stamp.source==='sms'?' · SMS time':'');}
 function payeeSectionHeader(){return '<div class="payee-heading '+(payeeView==='latest'?'latest-view':'')+'">'+compactOptions('payee-view','Payment list view',[['top','Top payee'],['latest','Latest payments']],payeeView,'data-payment-view')+(payeeView==='top'?payeeToggle():'')+'</div>';}
-function latestPaymentRows(){return latestPayments().slice(0,latestPaymentLimit).map(m=>'<div class="row merchant-row latest-payment category-accent" style="--category-accent:'+categoryRecordAppearance(m).color+'" role="button" tabindex="0" data-payment="'+recordKey(m)+'" aria-label="Open payment to '+esc(paymentName(m))+'"><span class="merchant-avatar">'+brandIcon(paymentName(m),false,m.payee?.kind||'payment')+'</span><div class="merchant-body"><div class="merchant-name"><strong>'+esc(paymentName(m))+'</strong><b>'+flowMoney(m.amount,'debit')+'</b></div><small class="payment-date">'+esc(paymentDateLabel(m))+'</small><div class="merchant-details"><span class="merchant-source-count">'+brandIcon(m.sourceCard||m.source.label,true)+'</span><small class="merchant-source-label">'+esc(paymentSource(m))+'</small><div class="merchant-meta"><small class="merchant-sms">1 SMS</small><button class="secondary payee-category" data-action="paymentCategory" data-key="'+recordKey(m)+'" aria-label="Edit category for '+esc(paymentName(m))+'">'+categoryAppearanceIcon(categoryRecordAppearance(m))+'<span>'+esc(learningCategoryLabel(m))+'</span></button></div></div></div></div>').join('')||emptyListImage();}
+function latestPaymentRows() {
+    return latestPayments().slice(0, latestPaymentLimit).map(m => payeeCard({
+        extraClass: ' latest-payment',
+        accent: categoryRecordAppearance(m).color,
+        attributes: 'data-payment="' + recordKey(m) + '" aria-label="Open payment to ' + esc(paymentName(m)) + '"',
+        avatar: brandIcon(paymentName(m), false, m.payee?.kind || 'payment'),
+        name: paymentName(m),
+        amount: m.amount,
+        subline: paymentDateLabel(m),
+        sourceIcon: brandIcon(m.sourceCard || m.source.label, true),
+        sourceLabel: paymentSource(m),
+        categoryButton: '<button class="secondary payee-category" data-action="paymentCategory" data-key="' + recordKey(m) + '" aria-label="Edit category for ' + esc(paymentName(m)) + '">' + categoryAppearanceIcon(categoryRecordAppearance(m)) + '<span>' + esc(learningCategoryLabel(m)) + '</span></button>'
+    })).join('') || emptyListImage();
+}
 function payeeSectionBody(){if(payeeView==='top'){const data=payeeRecords(),ranked=rankedPayees(data);return merchantRows(data,ranked)+merchantMore(data,ranked)+transferSummary(data);}return smsDisclaimer('Showing latest payments first. Period filter is not applicable. SMS received time is used when a transaction date is unavailable; these entries show SMS time.')+latestPaymentRows()+(latestPayments().length>latestPaymentLimit?'<button class="merchant-more" data-action="morePayments">Load more</button>':'');}
 function openPayment(key){const m=messages.find(m=>recordKey(m)===key);if(!m)return;modal('<h2>Payment · '+esc(paymentName(m))+'</h2><p>'+esc(paymentDateLabel(m))+'</p>'+trainingSnippet(m,true)+'<p>'+esc(learningCategoryLabel(m))+'</p>'+smsDisclaimer('Original source SMS. Long-press the message to copy its full content.'));}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(b?.dataset.paymentView){const top=document.querySelector('main').scrollTop;payeeView=b.dataset.paymentView==='latest'?'latest':'top';render();document.querySelector('main').scrollTop=top;return;}if(b?.dataset.action==='morePayments'){latestPaymentLimit+=4;appendListPage(b,payeeSectionBody(),'.latest-payment',document.querySelector('.merchants-card'));}
  if(b?.dataset.action==='paymentCategory'){const m=messages.find(m=>recordKey(m)===b.dataset.key);if(!m)return;const group=rankedPayees(messages).find(g=>g.records.some(r=>recordKey(r)===recordKey(m)));if(group){openPayeeCategory(recordKey(m));return;}capturePayeeCategoryOrigin(recordKey(m));payeeCategoryGroup={sender:paymentName(m),records:[m]};payeeCategoryDraft={category:m.customCategoryId||(m.isInvestment?'topic:13':m.isEmiRepayment?'3':m.spendGroup!==5?String(m.spendGroup):''),name:'',preview:false,limit:20};payeeCategoryForm();return;}
  if(!e.target.closest('button,input,select,a,label')){const row=e.target.closest('[data-payment]');if(row)openPayment(row.dataset.payment);}
+});
+// Top payee row: open its SMS in the category SMS list (20 at a time), returning to Home.
+function openPayeeSms(key) {
+    const group = rankedPayees(payeeRecords()).find(g => g.records.some(m => recordKey(m) === key));
+    if (!group) {
+        toast('This payee is no longer in the loaded data.');
+        return;
+    }
+    categorySmsState = { index: 0, kind: null, limit: 20, parentScroll: document.querySelector('main').scrollTop, listScroll: 0, origin: 'home', payee: group.sender, payeeKind: group.iconKind, payeeKeys: group.records.map(recordKey) };
+    go('categoryMessages');
+}
+document.addEventListener('click', e => {
+    if (e.target.closest('button,input,select,a,label')) {
+        return;
+    }
+    const row = e.target.closest('[data-payee-sms]');
+    if (row) {
+        openPayeeSms(row.dataset.payeeSms);
+    }
+});
+document.addEventListener('keydown', e => {
+    if (e.target.matches('[data-payee-sms]') && ['Enter', ' '].includes(e.key)) {
+        e.preventDefault();
+        openPayeeSms(e.target.dataset.payeeSms);
+    }
 });
 document.addEventListener('keydown',e=>{if(e.target.matches('[data-payment]')&&['Enter',' '].includes(e.key)){e.preventDefault();openPayment(e.target.dataset.payment);}});

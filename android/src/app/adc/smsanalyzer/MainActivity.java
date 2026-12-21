@@ -97,17 +97,27 @@ public class MainActivity extends Activity {
     String revision=archive.readMarkerRevision();if(revision==null)revision=archive.revision();
     String training=getSharedPreferences("settings",0).getString("training",""),catalogueRevision=catalogue.revision(),version=ANALYSIS_VERSION+"|"+catalogueRevision;
     long readStarted=android.os.SystemClock.elapsedRealtime();
-    JSONObject snapshot=archive.readAnalysis(signature(revision,training,version));boolean stale=false;int[] sinceCache={0};
-    if(snapshot==null){
-     // Show the previous analysis at once and let the page re-analyse in the background.
-     JSONObject previous=archive.readLatestAnalysis(ANALYSIS_VERSION+":");JSONArray merged=previous==null?null:archive.mergeSnapshot(previous.getJSONArray("raw"),sinceCache);
-     if(merged!=null){snapshot=previous;data=merged;stale=true;}
+    JSONObject snapshot=null;boolean stale=false;int[] sinceCache={0};String analysis="null";
+    try{
+     snapshot=archive.readAnalysis(signature(revision,training,version));
+     if(snapshot==null){
+      // Show the previous analysis at once and let the page re-analyse in the background.
+      JSONObject previous=archive.readLatestAnalysis(ANALYSIS_VERSION+":");JSONArray merged=previous==null?null:archive.mergeSnapshot(previous.getJSONArray("raw"),sinceCache);
+      if(merged!=null){snapshot=previous;data=merged;stale=true;}
+     }
+     if(snapshot!=null){
+      if(!stale)data=snapshot.getJSONArray("raw");
+      analysis=snapshot.getJSONArray("analysed").toString();
+     }
+    }catch(OutOfMemoryError tooLarge){
+     // A saved analysis too large for this device's memory must not crash every launch: drop it and analyse afresh.
+     snapshot=null;stale=false;sinceCache[0]=0;analysis="null";data=null;
+     archive.clearAnalysis();
     }
-    if(snapshot==null)data=archive.readAll();else if(!stale)data=snapshot.getJSONArray("raw");
-    String analysis=snapshot==null?"null":snapshot.getJSONArray("analysed").toString();
+    if(snapshot==null)data=archive.readAll();
     android.util.Log.i("SMSAnalyzerLoad","archiveReadMs="+(android.os.SystemClock.elapsedRealtime()-readStarted)+" cache="+(snapshot==null?"none":stale?"stale":"hit")+" sinceCache="+sinceCache[0]+" count="+data.length());
     String result=data.toString();JSONObject meta=new JSONObject();meta.put("catalogueRevision",catalogueRevision);meta.put("loadMs",android.os.SystemClock.elapsedRealtime()-started);meta.put("archiveRevision",revision);meta.put("cacheHit",snapshot!=null&&!stale);meta.put("stale",stale);meta.put("sinceCache",sinceCache[0]);meta.put("count",data.length());meta.put("added",added);meta.put("retention","indefinite");meta.put("encrypted",false);String summary=meta.toString();
-    runOnUiThread(()->web.evaluateJavascript("window.nativeMessages("+result+","+summary+","+analysis+")",value->android.util.Log.i("SMSAnalyzerLoad","fullHomeReadyMs="+(android.os.SystemClock.elapsedRealtime()-started))));
+    final String cachedAnalysis=analysis;runOnUiThread(()->web.evaluateJavascript("window.nativeMessages("+result+","+summary+","+cachedAnalysis+")",value->android.util.Log.i("SMSAnalyzerLoad","fullHomeReadyMs="+(android.os.SystemClock.elapsedRealtime()-started))));
     convertArchiveOnce();
    }catch(Exception e){notifyError("Could not load the SMS archive. Your stored messages were kept. Check available device storage and try again.");}
    finally{reading=false;}
@@ -127,7 +137,7 @@ public class MainActivity extends Activity {
  public class Bridge {
   @JavascriptInterface public String getCatalogue(){return catalogue.read();}
   @JavascriptInterface public void startup(){runOnUiThread(()->loadSms(true));}
-  @JavascriptInterface public void saveAnalysisCache(String revision,String json){if(json==null||json.length()>33554432)return;final String training=getSharedPreferences("settings",0).getString("training","");new Thread(()->{try{if(!revision.equals(archive.revision()))return;String catalogueVersion=new JSONObject(json).optString("catalogueRevision","0");if(!catalogueVersion.equals(catalogue.revision()))return;String version=ANALYSIS_VERSION+"|"+catalogueVersion;archive.saveAnalysis(signature(revision,training,version),json);}catch(Exception ignored){/* Optional cache cannot prevent SMS loading. */}}).start();}
+  @JavascriptInterface public void saveAnalysisCache(String revision,String json){if(json==null||json.length()>16777216)return;final String training=getSharedPreferences("settings",0).getString("training","");new Thread(()->{try{if(!revision.equals(archive.revision()))return;String catalogueVersion=new JSONObject(json).optString("catalogueRevision","0");if(!catalogueVersion.equals(catalogue.revision()))return;String version=ANALYSIS_VERSION+"|"+catalogueVersion;archive.saveAnalysis(signature(revision,training,version),json);}catch(Exception ignored){/* Optional cache cannot prevent SMS loading. */}}).start();}
 
   @JavascriptInterface public boolean copySms(String text){if(text==null)return false;try{android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);clipboard.setPrimaryClip(android.content.ClipData.newPlainText("SMS",text));return true;}catch(Exception e){return false;}}
   @JavascriptInterface public String getTraining(){return getSharedPreferences("settings",0).getString("training","");}

@@ -30,6 +30,7 @@ public final class SmsArchive extends SQLiteOpenHelper {
  }
  public synchronized String revision() throws Exception {MessageDigest digest=MessageDigest.getInstance("SHA-256");try(Cursor c=getReadableDatabase().rawQuery("SELECT fingerprint FROM sms_archive ORDER BY fingerprint",null)){while(c.moveToNext())digest.update(c.getString(0).getBytes("UTF-8"));}return android.util.Base64.encodeToString(digest.digest(),android.util.Base64.NO_WRAP);}
  public synchronized String analysisSignature(String revision,String training,String version) throws Exception {MessageDigest digest=MessageDigest.getInstance("SHA-256");return android.util.Base64.encodeToString(digest.digest((revision+"|"+version+"|"+training).getBytes("UTF-8")),android.util.Base64.NO_WRAP);}
+ public synchronized void clearAnalysis(){try{getWritableDatabase().delete("analysis_cache",null,null);}catch(Exception ignored){/* The cache is optional. */}}
  public synchronized JSONObject readAnalysis(String signature){return readSnapshot("signature=?",signature);}
  /** Latest saved analysis for this analysis version, even if newer SMS, rules or catalogue rows exist. */
  public synchronized JSONObject readLatestAnalysis(String signaturePrefix){return readSnapshot("substr(signature,1,"+signaturePrefix.length()+")=?",signaturePrefix);}
