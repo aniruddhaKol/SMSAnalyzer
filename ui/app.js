@@ -12,7 +12,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') for (const menu of document.querySelectorAll('.duration[open]')) menu.open = false;
 });
 // Aniruddha DuttaChowdhury · ADChowdhury · app.adc.smsanalyzer
-const APP_VERSION = '0.2.23';
+const APP_VERSION = '0.2.24';
 const paths = {
     billDue: 'M4 2h10l5 5v8M14 2v6h5M4 2v20h10M8 11h6M8 15h5M8 19h3M17 16h5v6h-5zM18 16v-1a1.5 1.5 0 0 1 3 0v1',
     otpMessages: 'M3 4h15v12H9l-4 4v-4H3V4M7 9h.01M11 9h.01M15 9h.01M18 7h3v12h-3l-3 3v-3h-3',

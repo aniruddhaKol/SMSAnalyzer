@@ -6895,17 +6895,20 @@ button:has(> img[src$='trash-wood.png']) {
     background: linear-gradient(180deg, #ffffffb3, #ffffff40 45%, #ffffff00);
     border-radius: var(--card-radius) var(--card-radius) 0 0;
 }
-.monthly-budget-card .budget-disclaimer {
+.monthly-budget-card .budget-disclaimer,
+.expense-trend-unset .budget-disclaimer {
     align-items: center;
     padding: 6px 9px;
     gap: 6px;
 }
-.monthly-budget-card .budget-disclaimer .disclaimer-icon {
+.monthly-budget-card .budget-disclaimer .disclaimer-icon,
+.expense-trend-unset .budget-disclaimer .disclaimer-icon {
     width: 14px;
     height: 14px;
     margin: 0;
 }
-.monthly-budget-card .budget-disclaimer > div {
+.monthly-budget-card .budget-disclaimer > div,
+.expense-trend-unset .budget-disclaimer > div {
     line-height: 1.4;
 }
 .trend-insight {

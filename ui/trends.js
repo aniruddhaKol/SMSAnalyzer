@@ -26,7 +26,7 @@ function multiSeriesLineChart(buckets,series,label){
 function expenseTrendChart(now=new Date()){
  const heading='<div class="split section-heading"><h2>Expense trend</h2><small class="trend-period-pill">'+ic('calendar')+'Current month</small></div>';
  const budget=Number(prefs.budget);
- if(!(budget>0))return '<section class="card">'+heading+'<p class="muted">Set a monthly budget in Settings to see this trend.</p></section>';
+ if(!(budget>0))return '<section class="card expense-trend-unset">'+heading+'<button class="secondary budget-set" data-action="budget">'+ic('calculator')+'Set budget</button><aside class="transfer-disclaimer budget-disclaimer"><img class="disclaimer-icon" src="assets/disclaimer-warning.png" alt=""><div>Set a monthly budget to see this trend.</div></aside></section>';
  const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
  const daily=Array(days).fill(0);
  for(const m of monthlyBudgetRecords(now))daily[new Date(m.date).getDate()-1]+=spendAmount(m);
