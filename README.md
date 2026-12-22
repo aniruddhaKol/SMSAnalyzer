@@ -2,11 +2,11 @@
 
 Android SMS insights and local learning by **Aniruddha DuttaChowdhury** · **ADChowdhury**.
 
-**Latest version:** 0.2.17 · **Application ID:** `app.adc.smsanalyzer`
+**Latest version:** 0.2.24 · **Application ID:** `app.adc.smsanalyzer`
 
 [Get it on Google Play](https://play.google.com/store/apps/details?id=app.adc.smsanalyzer) · [Screenshot details](docs/SCREENSHOTS.md)
 
-SMSAnalyzer reads permitted inbox messages on the device, identifies payments and credits, groups spending, and lets you correct classifications through a Learning Centre. The interface follows the TaskVilla Wood, Stone, Brick and BookShelves themes.
+SMSAnalyzer reads permitted inbox messages on the device, identifies payments and credits, groups spending, and lets you correct classifications through a Learning Centre. The interface comes in Sunset (the default) and the TaskVilla Wood, Stone, Brick and BookShelves themes.
 
 ## The philosophy behind SMSAnalyzer
 
@@ -118,7 +118,7 @@ Real v0.2.24 screens from the Android emulator in the new Sunset theme, using **
 - 🔄 Names and logos update silently from a public catalogue at most once a day. Only the last-update date is sent.
 
 ### 🎨 Look and feel
-- 🪵 Wood, 🧱 Brick, 🪨 Stone and 📚 BookShelves themes.
+- 🌅 Sunset (default), 🪵 Wood, 🧱 Brick, 🪨 Stone and 📚 BookShelves themes.
 - 📋 Long-press any SMS to copy it.
 
 ## Data and privacy
