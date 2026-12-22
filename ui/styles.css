@@ -912,3 +912,9 @@ button.danger,.account-remove-confirm button.danger,.owned-account-row .account-
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+/* Upcoming dues maximize button: its visible box (32px + 3px bevel shadow) sits centred in the 40px header band
+   without making the band taller than the other cards' headers. */
+#app .upcoming-bills-home > .section-heading > .due-expand {
+    margin: -3.5px 0 -0.5px;
+}
