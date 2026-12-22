@@ -13,6 +13,16 @@ $env:JAVA_HOME = $jdkTask
 $env:SKIP_JDK_VERSION_CHECK = '1'
 $env:JAVA_OPTS = '--enable-native-access=ALL-UNNAMED'
 function CheckBuild([string]$step) { if ($LASTEXITCODE -ne 0) { throw "$step failed ($LASTEXITCODE)" } }
+
+# Every build is also copied to releases\latest\ under a fixed name (version removed),
+# so install commands never change. Versioned folders stay as they are.
+function Publish-Latest([string]$file) {
+    $latest = Join-Path $PSScriptRoot 'releases\latest'
+    New-Item -ItemType Directory -Force -Path $latest | Out-Null
+    $fixed = (Split-Path $file -Leaf) -replace '-v\d+(\.\d+)*', ''
+    Copy-Item -Force -LiteralPath $file -Destination (Join-Path $latest $fixed)
+    Write-Host "Latest: $(Join-Path $latest $fixed)"
+}
 Push-Location $PSScriptRoot
 try {
  Copy-Item -Path (Join-Path $PSScriptRoot '..\ui\*') -Destination (Join-Path $PSScriptRoot 'assets\ui') -Recurse -Force
@@ -59,6 +69,7 @@ try {
   CheckBuild 'Sign bundle'
   & "$jdkTask\bin\jarsigner.exe" -verify "releases\v$version\$aabName"
   CheckBuild 'Verify bundle'
+  Publish-Latest "releases\v$version\$aabName"
   return
  }
  & "$buildToolsTask\aapt.exe" package -f @debugArgs -M AndroidManifest.xml -I "$sdkTask\platforms\android-36\android.jar" -S res -A assets -F work\unsigned.apk
@@ -71,6 +82,7 @@ try {
  CheckBuild 'Sign APK'
  & "$buildToolsTask\apksigner.bat" verify --verbose --print-certs "releases\v$version\$apkName"
  CheckBuild 'Verify APK'
+ Publish-Latest "releases\v$version\$apkName"
 } finally { Pop-Location }
 
 
