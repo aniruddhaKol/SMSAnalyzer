@@ -8,6 +8,49 @@ Android SMS insights and local learning by **Aniruddha DuttaChowdhury** · **ADC
 
 SMSAnalyzer reads permitted inbox messages on the device, identifies payments and credits, groups spending, and lets you correct classifications through a Learning Centre. The interface follows the TaskVilla Wood, Stone, Brick and BookShelves themes.
 
+## The philosophy behind SMSAnalyzer
+
+SMSAnalyzer is built on two beliefs.
+
+<table>
+    <tr>
+        <td width="50%" valign="top">
+            <h3>🤝 Giving back to open source</h3>
+            <p>
+                Open source should not be a one-way street. As technology professionals, we
+                benefit every day from free software, libraries and frameworks, and from the
+                collective ingenuity of countless contributors. It matters just as much that
+                we contribute back.
+            </p>
+            <p>
+                SMSAnalyzer is a modest attempt to return that generosity: something
+                meaningful, freely available and useful to the wider community, with no
+                commercial aims.
+            </p>
+        </td>
+        <td width="50%" valign="top">
+            <h3>🔍 Finding intelligence in everyday data</h3>
+            <p>
+                An ordinary SMS inbox is a greatly underestimated store of information.
+                Beneath seemingly mundane messages lie financial transactions, spending
+                patterns, behavioural insights and everyday digital interactions.
+            </p>
+            <p>
+                SMSAnalyzer shows how one often-overlooked source can become meaningful,
+                actionable insight through classification, structured data extraction and
+                thoughtful analytics, all while respecting your privacy.
+            </p>
+        </td>
+    </tr>
+</table>
+
+> The point is not merely to build another app, but to show what is possible when
+> curiosity, engineering and the spirit of open source come together.
+
+<p align="center">
+    <strong>Consume.&nbsp;&nbsp;·&nbsp;&nbsp;Create.&nbsp;&nbsp;·&nbsp;&nbsp;Contribute.</strong>
+</p>
+
 ## Video
 
 [![Watch the SMSAnalyzer demo video on YouTube](docs/video-thumbnail.jpg)](https://youtu.be/Qo0RJZTIqkY)
