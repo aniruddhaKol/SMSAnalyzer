@@ -14,19 +14,23 @@ SMSAnalyzer reads permitted inbox messages on the device, identifies payments an
 
 ## Screenshots
 
-Real v0.2.24 screens from the Android emulator in the new Sunset theme. They use a real inbox, so all amounts are masked. Select an image to see it at full resolution.
+Real v0.2.24 screens from the Android emulator in the new Sunset theme, using **synthetic sample SMS** and a ₹50,000 sample budget, not a real inbox. Select an image to see it at full resolution.
 
 | Home overview · Sunset | Balance Sheet · Sunset |
 | --- | --- |
-| <img src="docs/screenshots/home.png" alt="Spent, previous period and monthly budget gauge" width="300"> | <img src="docs/screenshots/balance-sheet.png" alt="Receipts and payments for the month, Gross/Net toggle, then Expense trend" width="300"> |
+| <img src="docs/screenshots/home.png" alt="Spent, previous period and monthly budget gauge" width="300"> | <img src="docs/screenshots/balance-sheet.png" alt="Receipts and payments for the month with Gross/Net toggle, then Expense trend" width="300"> |
 
 | Spend by source · Sunset | Categories · Sunset |
 | --- | --- |
-| <img src="docs/screenshots/trends.png" alt="Source donut with Gross/Net tabs and Spend by weekday" width="300"> | <img src="docs/screenshots/categories.png" alt="Category share bars and debit/credit tiles" width="300"> |
+| <img src="docs/screenshots/trends.png" alt="Source donut with Gross/Net tabs and Spend by weekday" width="300"> | <img src="docs/screenshots/categories.png" alt="Category share bars and category tiles" width="300"> |
+
+| Upcoming dues · Sunset | Top payee · Sunset |
+| --- | --- |
+| <img src="docs/screenshots/upcoming-dues.png" alt="Detected recharges and bills, then Latest payments" width="300"> | <img src="docs/screenshots/top-payee.png" alt="Aggregated payees with category buttons" width="300"> |
 
 | Settings · Sunset | Learning Centre · Sunset |
 | --- | --- |
-| <img src="docs/screenshots/settings.png" alt="Preferences and the theme picker with Sunset selected" width="300"> | <img src="docs/screenshots/learning-centre.png" alt="Training progress and Accounts, Categories and Rules entries" width="300"> |
+| <img src="docs/screenshots/settings.png" alt="Preferences, budget and the theme picker with Sunset selected" width="300"> | <img src="docs/screenshots/learning-centre.png" alt="Training progress and Accounts, Categories and Rules entries" width="300"> |
 
 ## Features
 

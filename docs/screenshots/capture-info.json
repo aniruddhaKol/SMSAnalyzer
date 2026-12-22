@@ -6,7 +6,8 @@
     "height": 2400
   },
   "theme": "Sunset",
-  "data": "Real inbox; all amounts masked",
+  "data": "Synthetic SMS only (412 fake bank SMS, Jul-Dec 2026)",
+  "budget": 50000,
   "captured": "2026-12-22",
   "nativeSystemBars": true
 }
