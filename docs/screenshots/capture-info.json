@@ -1,11 +1,12 @@
 {
-  "version": "0.2.6",
-  "viewport": {
-    "width": 360,
-    "height": 640
+  "version": "0.2.24",
+  "device": "Android emulator Pixel_8_API_36",
+  "size": {
+    "width": 1080,
+    "height": 2400
   },
-  "pixelDensity": 3,
-  "data": "Synthetic SMS only",
-  "clock": "2026-10-27T12:00:00+05:30",
-  "nativeSystemBars": false
+  "theme": "Sunset",
+  "data": "Real inbox; all amounts masked",
+  "captured": "2026-12-22",
+  "nativeSystemBars": true
 }
