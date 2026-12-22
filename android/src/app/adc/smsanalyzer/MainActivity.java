@@ -16,7 +16,7 @@ public class MainActivity extends Activity {
  private WebView web;
  private volatile boolean reading;
  // Bump only when parsing/classification semantics change, not for UI-only releases.
- private static final String ANALYSIS_VERSION="0.2.23";
+ private static final String ANALYSIS_VERSION="0.2.25";
  private SmsArchive archive;
  private CatalogueStore catalogue;
  @Override public void onCreate(Bundle b) {
@@ -57,6 +57,53 @@ public class MainActivity extends Activity {
   });
   web.addOnLayoutChangeListener((v,l,t,r,bottom,oldL,oldT,oldR,oldB)->syncViewport());
   web.loadUrl("https://appassets.androidplatform.net/assets/ui/index.html");
+  // A transaction notification captured while the app is open refreshes the screen at once.
+  NotificationCapture.liveListener = () -> runOnUiThread(() -> {
+      if (started) {
+          loadSms(true);
+      }
+  });
+ }
+ @Override protected void onDestroy() {
+     NotificationCapture.liveListener = null;
+     super.onDestroy();
+ }
+ /** True once the page has asked for its first load; native results cannot be delivered before that. */
+ private volatile boolean started;
+ /** Reads and clears the flag set by NotificationCapture when it stores a new transaction notification. */
+ private boolean takePendingNotifications() {
+     android.content.SharedPreferences prefs = getSharedPreferences("settings", 0);
+     if (prefs.getBoolean(NotificationCapture.PREFS_PENDING, false) == false) {
+         return false;
+     }
+     prefs.edit().putBoolean(NotificationCapture.PREFS_PENDING, false).commit();
+     return true;
+ }
+ private boolean pendingNotifications() {
+     return getSharedPreferences("settings", 0).getBoolean(NotificationCapture.PREFS_PENDING, false);
+ }
+ private boolean notificationAccessAllowed() {
+     String enabled = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+     android.content.ComponentName own = new android.content.ComponentName(this, NotificationCapture.class);
+     return enabled != null && (enabled.contains(own.flattenToString()) || enabled.contains(own.flattenToShortString()));
+ }
+ private void openNotificationAccess() {
+     android.content.ComponentName own = new android.content.ComponentName(this, NotificationCapture.class);
+     try {
+         if (android.os.Build.VERSION.SDK_INT >= 30) {
+             Intent detail = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS);
+             detail.putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, own.flattenToString());
+             startActivity(detail);
+             return;
+         }
+     } catch (Exception ignored) {
+         // Some devices lack the detail page; fall back to the list below.
+     }
+     try {
+         startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+     } catch (Exception e) {
+         notifyError("Notification access settings are not available on this phone.");
+     }
  }
  private void syncViewport(){
   if(web==null||web.getHeight()<=0)return;
@@ -71,6 +118,7 @@ public class MainActivity extends Activity {
  private void loadSms(boolean startup){
   syncCatalogue();
   if(reading)return; reading=true;
+  final boolean notified=takePendingNotifications();
   new Thread(()->{
    long started=android.os.SystemClock.elapsedRealtime();JSONArray data=new JSONArray();
    try{
@@ -90,7 +138,7 @@ public class MainActivity extends Activity {
     }
     int added=canRead?archive.mergeNew(data,highestId,scanStarted):0;
     // A running WebView already has its results. Do not revisit archived SMS.
-    if(marker[1]>0&&added==0&&!startup){
+    if(marker[1]>0&&added==0&&!startup&&!notified){
      JSONObject meta=new JSONObject().put("unchanged",true).put("added",0).put("loadMs",android.os.SystemClock.elapsedRealtime()-started);
      runOnUiThread(()->web.evaluateJavascript("window.nativeInboxUnchanged("+meta.toString()+")",null));return;
     }
@@ -120,7 +168,11 @@ public class MainActivity extends Activity {
     final String cachedAnalysis=analysis;runOnUiThread(()->web.evaluateJavascript("window.nativeMessages("+result+","+summary+","+cachedAnalysis+")",value->android.util.Log.i("SMSAnalyzerLoad","fullHomeReadyMs="+(android.os.SystemClock.elapsedRealtime()-started))));
     convertArchiveOnce();
    }catch(Exception e){notifyError("Could not load the SMS archive. Your stored messages were kept. Check available device storage and try again.");}
-   finally{reading=false;}
+   finally{
+       reading=false;
+       // A notification stored during this read is shown by one more load.
+       if(pendingNotifications())runOnUiThread(()->loadSms(true));
+   }
   }).start();
  }
  private boolean converting;
@@ -136,7 +188,9 @@ public class MainActivity extends Activity {
  }
  public class Bridge {
   @JavascriptInterface public String getCatalogue(){return catalogue.read();}
-  @JavascriptInterface public void startup(){runOnUiThread(()->loadSms(true));}
+  @JavascriptInterface public void startup(){started=true;runOnUiThread(()->loadSms(true));}
+  @JavascriptInterface public boolean hasNotificationAccess(){return notificationAccessAllowed();}
+  @JavascriptInterface public void notificationAccess(){runOnUiThread(MainActivity.this::openNotificationAccess);}
   @JavascriptInterface public void saveAnalysisCache(String revision,String json){if(json==null||json.length()>16777216)return;final String training=getSharedPreferences("settings",0).getString("training","");new Thread(()->{try{if(!revision.equals(archive.revision()))return;String catalogueVersion=new JSONObject(json).optString("catalogueRevision","0");if(!catalogueVersion.equals(catalogue.revision()))return;String version=ANALYSIS_VERSION+"|"+catalogueVersion;archive.saveAnalysis(signature(revision,training,version),json);}catch(Exception ignored){/* Optional cache cannot prevent SMS loading. */}}).start();}
 
   @JavascriptInterface public boolean copySms(String text){if(text==null)return false;try{android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);clipboard.setPrimaryClip(android.content.ClipData.newPlainText("SMS",text));return true;}catch(Exception e){return false;}}
@@ -155,6 +209,10 @@ public class MainActivity extends Activity {
  @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==7){boolean blocked=!allowed()&&!shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS);getSharedPreferences("settings",0).edit().putBoolean("smsBlocked",blocked).apply();if(allowed())loadSms();else notifyError(blocked?"SMS access is off. Tap Open settings and allow SMS.":"SMS access is needed to analyse your messages.");}}
  @Override public void onBackPressed(){handleBack();}
  private void handleBack(){web.evaluateJavascript("window.goBack ? window.goBack() : false",result->{if("false".equals(result))finish();});}
- @Override protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("window.checkAccess && window.checkAccess()",null);}
+ @Override protected void onResume(){
+     super.onResume();
+     if(web!=null)web.evaluateJavascript("window.checkAccess && window.checkAccess()",null);
+     if(started&&pendingNotifications())loadSms(true);
+ }
 }
 

@@ -8010,3 +8010,16 @@ nav button {
     -webkit-mask: url('assets/time-missing-mask.png') center / contain no-repeat;
     mask: url('assets/time-missing-mask.png') center / contain no-repeat;
 }
+
+/* Bell beside a transaction known only from a notification (no matching SMS). */
+.via-notification {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: -2px;
+    margin: 0 4px;
+    opacity: 0.75;
+}
+.via-notification .ic {
+    width: 13px;
+    height: 13px;
+}

@@ -56,7 +56,38 @@ public final class SmsArchive extends SQLiteOpenHelper {
   try{for(int i=0;i<prints.size();i++){ContentValues v=new ContentValues();v.put("payload",plain(decrypt(payloads.get(i))));db.update("sms_archive",v,"fingerprint=?",new String[]{prints.get(i)});done++;}db.setTransactionSuccessful();}finally{db.endTransaction();}
   return done;
  }
- private String fingerprint(JSONObject m) throws Exception {String text=m.optString("id")+"|"+m.getLong("date")+"|"+m.getString("sender")+"|"+m.getString("body");byte[] hash=MessageDigest.getInstance("SHA-256").digest(text.getBytes("UTF-8"));StringBuilder s=new StringBuilder();final char[] hex="0123456789abcdef".toCharArray();for(byte b:hash){s.append(hex[(b&255)>>>4]);s.append(hex[b&15]);}return s.toString();}
+ /**
+  * Stores one captured transaction notification. A re-post of the same notification (same key and
+  * text) is skipped. Returns true when a row was added; the read marker's archive revision is
+  * refreshed so the next load does not reuse an analysis that lacks this row.
+  */
+ public synchronized boolean addNotification(JSONObject m) throws Exception {
+     SQLiteDatabase db = getWritableDatabase();
+     db.beginTransaction();
+     try {
+         ContentValues v = new ContentValues();
+         v.put("fingerprint", fingerprint(m));
+         v.put("received", m.getLong("date"));
+         v.put("archived", System.currentTimeMillis());
+         v.put("payload", plain(m.toString()));
+         if (db.insertWithOnConflict("sms_archive", null, v, SQLiteDatabase.CONFLICT_IGNORE) == -1) {
+             return false;
+         }
+         ContentValues marker = new ContentValues();
+         marker.put("archive_revision", revision());
+         db.update("sms_read_marker", marker, "id=1", null);
+         db.setTransactionSuccessful();
+         return true;
+     } finally {
+         db.endTransaction();
+     }
+ }
+ /** Notifications have no inbox id and their post time changes on re-post, so they are keyed by notification key and text. */
+ private String fingerprint(JSONObject m) throws Exception {
+     String text = m.has("notificationKey")
+         ? "n|" + m.getString("notificationKey") + "|" + m.getString("sender") + "|" + m.getString("body")
+         : m.optString("id") + "|" + m.getLong("date") + "|" + m.getString("sender") + "|" + m.getString("body");
+     byte[] hash=MessageDigest.getInstance("SHA-256").digest(text.getBytes("UTF-8"));StringBuilder s=new StringBuilder();final char[] hex="0123456789abcdef".toCharArray();for(byte b:hash){s.append(hex[(b&255)>>>4]);s.append(hex[b&15]);}return s.toString();}
  public synchronized int merge(JSONArray inbox) throws Exception {SQLiteDatabase db=getWritableDatabase();Set<String> keys=new HashSet<>();try(Cursor c=db.rawQuery("SELECT fingerprint FROM sms_archive",null)){while(c.moveToNext())keys.add(c.getString(0));}int added=0;db.beginTransaction();try{for(int i=0;i<inbox.length();i++){JSONObject m=inbox.getJSONObject(i);String f=fingerprint(m);originals.put(f,m);if(!keys.add(f))continue;ContentValues v=new ContentValues();v.put("fingerprint",f);v.put("received",m.getLong("date"));v.put("archived",System.currentTimeMillis());v.put("payload",plain(m.toString()));db.insertOrThrow("sms_archive",null,v);added++;}db.setTransactionSuccessful();}finally{db.endTransaction();}return added;}
  /** Decrypts every archived SMS. Keystore decryption is per message, so it runs on a few threads. */
  public synchronized JSONArray readAll() throws Exception {

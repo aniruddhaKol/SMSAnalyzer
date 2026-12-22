@@ -14,7 +14,7 @@ function affectedRecords(config){
  for(const rule of changed){for(const key of rule.existing||[])keys.add(key);if(rule.key)keys.add(rule.key);if(rule.type==='learning')matchers.push(compileLearningMatch(rule));}
  const oldReset=new Set(previousConfig.categoryResets||[]),newReset=new Set(config.categoryResets||[]);
  for(const key of new Set([...oldReset,...newReset]))if(oldReset.has(key)!==newReset.has(key))keys.add(key);
- for(let i=0;i<generic.length;i++)if(keys.has(recordKey(generic[i]))||matchers.some(match=>match(generic[i])))affected.add(i);
+ for(let i=0;i<generic.length;i++)if(keys.has(recordKey(generic[i]))||(generic[i].aliasKeys||[]).some(k=>keys.has(k))||matchers.some(match=>match(generic[i])))affected.add(i);
  return affected;
 }
 self.onmessage=({data})=>{try{

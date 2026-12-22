@@ -45,6 +45,7 @@ const paths = {
 };
 paths.calculator = 'M5 2h14v20H5zM8 5h8v4H8zM8 12h1m3 0h1m3 0h.1M8 16h1m3 0h1m3 0h.1M8 19h1m3 0h1m3 0h.1';
 paths.chevronDown = 'm6 9 6 6 6-6';
+paths.bell = 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0';
 const linkedInArt =
     '<rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 10v7m0-10v.1M11 17v-7m0 3c0-4 6-4 6 0v4"/>';
 const calendarArt = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>';
@@ -71,6 +72,7 @@ try {
 } catch (e) {}
 payeeScope = prefs.payeeScope === 'selected' ? 'selected' : 'all';
 let lastSmsAccess = native && Android.hasPermission();
+let lastNotificationAccess = notificationAccessAllowed();
 if (!THEMES.some(([id]) => id === prefs.theme)) prefs.theme = 'sunset';
 if (!prefs.durationVersion) {
     prefs.range = prefs.range === 90 ? -3 : prefs.range === 30 ? -1 : prefs.range;
@@ -214,12 +216,33 @@ function smsAccessRow() {
         '</button></div>'
     );
 }
+function notificationAccessAllowed() {
+    return native && typeof Android.hasNotificationAccess === 'function' && Android.hasNotificationAccess();
+}
+function notificationAccessRow() {
+    return (
+        '<div class="row sms-access-action">' +
+        ic('bell') +
+        '<span>Notification access</span><strong>' +
+        (notificationAccessAllowed() ? 'Allowed' : 'Not enabled') +
+        '</strong><button class="icon bevel access-edit" data-action="notificationAccess" aria-label="Edit notification access">' +
+        ic('edit') +
+        '</button></div>'
+    );
+}
+// Small bell on a transaction known only from a notification (no matching SMS).
+function notificationMark(m) {
+    if (m.channel !== 'notification') {
+        return '';
+    }
+    return '<span class="via-notification" title="From a notification" aria-label="From a notification">' + ic('bell') + '</span>';
+}
 // Privacy Policy and License agreement card, shared by Welcome, Settings and Help.
 function legalBlock() {
     return `<section class="card settings-legal"><img class="legal-art" src="assets/privacy-doc.png" alt=""><p>By using this app, you agree to our <a href="https://aniruddhakol.github.io/common/smsanalyzer/privacy.html">Privacy Policy${ic('externalLink')}</a> and <a href="https://aniruddhakol.github.io/common/smsanalyzer/license.html">License${ic('externalLink')}</a>.</p></section>`;
 }
 function settings() {
-    return `<section class="card summary settings-summary"><img src="assets/smsanalyzer-icon.png" alt="SMSAnalyzer icon"><div><h2>SMSAnalyzer</h2><small>v${APP_VERSION}</small></div><span class="author-stamp-slot" aria-hidden="true"><img class="author-stamp" src="assets/author-stamp.png" alt=""></span><button class="icon bevel settings-help" data-action="about" aria-label="About & Help"><img class="help-art" src="assets/help-wood.png" alt=""></button></section><section class="card settings-options">${smsAccessRow()}<div class="row">${ic('calendar')}<span>Default time range</span>${compactOptions('default-range', 'Default time range', durations, prefs.range, 'data-range')}</div><div class="row settings-budget">${ic('calculator')}<span>Monthly budget</span><strong>${prefs.budget ? money(Number(prefs.budget)) : 'Not set'}</strong><button class="icon bevel budget-edit" data-action="budget" aria-label="Edit monthly budget">${ic('edit')}</button></div><button class="secondary training-entry" data-go="training"><span class="training-art" aria-hidden="true"><img src="assets/train-smsanalyzer-v0141.png" alt=""></span><span>Train SMSAnalyzer</span></button><aside class="transfer-disclaimer training-entry-note"><img class="disclaimer-icon" src="assets/disclaimer-warning.png" alt=""><div>Review uncertain SMS, recipients and categories. Saved rules update similar messages on this phone.</div></aside></section><section class="card"><h2 class="label">THEME</h2><div class="themes">${THEMES.map(([id, name, preview]) => `<button class="theme-choice ${prefs.theme === id ? 'selected' : ''}" data-theme="${id}" aria-pressed="${prefs.theme === id}"><span class="theme-preview" style="background-image:url('assets/${preview}')"></span>${name}${prefs.theme === id ? '<span class="theme-check" aria-hidden="true">' + ic('check') + '</span>' : ''}</button>`).join('')}</div></section>${legalBlock()}<p class="settings-powered"><a class="powered-by" href="https://www.quadrafort.com"><span class="bolt" aria-hidden="true">⚡</span>Powered by <img class="q-letter" src="assets/quadrafort-q.png" alt=""><strong>quadrafort</strong></a></p>`;
+    return `<section class="card summary settings-summary"><img src="assets/smsanalyzer-icon.png" alt="SMSAnalyzer icon"><div><h2>SMSAnalyzer</h2><small>v${APP_VERSION}</small></div><span class="author-stamp-slot" aria-hidden="true"><img class="author-stamp" src="assets/author-stamp.png" alt=""></span><button class="icon bevel settings-help" data-action="about" aria-label="About & Help"><img class="help-art" src="assets/help-wood.png" alt=""></button></section><section class="card settings-options">${smsAccessRow()}${notificationAccessRow()}<div class="row">${ic('calendar')}<span>Default time range</span>${compactOptions('default-range', 'Default time range', durations, prefs.range, 'data-range')}</div><div class="row settings-budget">${ic('calculator')}<span>Monthly budget</span><strong>${prefs.budget ? money(Number(prefs.budget)) : 'Not set'}</strong><button class="icon bevel budget-edit" data-action="budget" aria-label="Edit monthly budget">${ic('edit')}</button></div><button class="secondary training-entry" data-go="training"><span class="training-art" aria-hidden="true"><img src="assets/train-smsanalyzer-v0141.png" alt=""></span><span>Train SMSAnalyzer</span></button><aside class="transfer-disclaimer training-entry-note"><img class="disclaimer-icon" src="assets/disclaimer-warning.png" alt=""><div>Review uncertain SMS, recipients and categories. Saved rules update similar messages on this phone.</div></aside></section><section class="card"><h2 class="label">THEME</h2><div class="themes">${THEMES.map(([id, name, preview]) => `<button class="theme-choice ${prefs.theme === id ? 'selected' : ''}" data-theme="${id}" aria-pressed="${prefs.theme === id}"><span class="theme-preview" style="background-image:url('assets/${preview}')"></span>${name}${prefs.theme === id ? '<span class="theme-check" aria-hidden="true">' + ic('check') + '</span>' : ''}</button>`).join('')}</div></section>${legalBlock()}<p class="settings-powered"><a class="powered-by" href="https://www.quadrafort.com"><span class="bolt" aria-hidden="true">⚡</span>Powered by <img class="q-letter" src="assets/quadrafort-q.png" alt=""><strong>quadrafort</strong></a></p>`;
 }
 function welcome() {
     const blocked = native && typeof Android.smsBlocked === 'function' && Android.smsBlocked();
@@ -518,6 +541,14 @@ window.checkAccess = () => {
         changed = allowed !== lastSmsAccess,
         top = document.querySelector('main')?.scrollTop || 0;
     lastSmsAccess = allowed;
+    const notifications = notificationAccessAllowed();
+    if (notifications !== lastNotificationAccess && allowed && !changed) {
+        lastNotificationAccess = notifications;
+        render();
+        document.querySelector('main').scrollTop = top;
+        return;
+    }
+    lastNotificationAccess = notifications;
     if (!allowed) {
         if (screen !== 'welcome') {
             const dialog = document.querySelector('#dialog');
@@ -595,6 +626,11 @@ document.addEventListener('click', (e) => {
             break;
         case 'manage':
             native ? Android.appSettings() : toast('Manage permission from Android app settings.');
+            break;
+        case 'notificationAccess':
+            native && typeof Android.notificationAccess === 'function'
+                ? Android.notificationAccess()
+                : toast('Notification access is available in the Android APK.');
             break;
         case 'privacy':
             modal(privacyContent());

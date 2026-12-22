@@ -221,9 +221,21 @@ function cardPaymentReceipt(body) {
         !/\b(?:refund|reversal|cashback|failed|declined)\b/i.test(body)
     );
 }
+// A notification's title may be the bank ("HDFC Bank", "AX-HDFCBK") or just a headline
+// ("₹500 paid to Ramesh"); then the posting app's name identifies the source instead.
+function notificationSource(m) {
+    const known = (value) => !!value && (!!lookupBank(value) || /\bbank\b|^sbi$/i.test(merchantIdentity(value).label));
+    if (known(m.sender)) {
+        return merchantIdentity(m.sender);
+    }
+    if (m.appLabel) {
+        return merchantIdentity(m.appLabel);
+    }
+    return merchantIdentity(m.sender);
+}
 function describePayment(m) {
     m.debit = m.amount;
-    m.source = merchantIdentity(m.sender);
+    m.source = m.channel === 'notification' ? notificationSource(m) : merchantIdentity(m.sender);
     m.sourceKind = /\bcard\b/i.test(m.body) || m.source.label === 'Scapia' ? 'card' : 'account';
     m.sourceCard = /\bscapia\b/i.test(m.body) && m.source.label !== 'Scapia' ? 'Scapia' : null;
     const instructionSource = m.body.match(/\bfrom\s+([xX*0-9]{4,})\s+to\s+bene/i);
@@ -288,9 +300,64 @@ function reconcileTransactions(records) {
         m.detectedCredit = m.credit;
         m.detectedDebit = m.debit;
     });
-    consolidateAlerts(records);
-    reconcileCardPayments(records);
-    return records;
+    const kept = dropNotificationCopies(records);
+    consolidateAlerts(kept);
+    reconcileCardPayments(kept);
+    return kept;
+}
+// One transaction can arrive several times: the bank SMS, the SMS app's notification, Truecaller's
+// notification, the bank app's push. Copies match on amount, direction and time (within 5 minutes),
+// with no conflicting account or reference, plus a shared account, reference, source or payee, or
+// being the only candidate. The SMS wins whenever one exists; otherwise the first notification
+// wins. Dropped copies are removed, and the winner keeps their keys (aliasKeys) so a correction
+// made on a notification (such as Non-transaction SMS) stays on the SMS that replaces it.
+function dropNotificationCopies(records) {
+    const windowMs = 5 * 60000;
+    const isNotification = (m) => m.channel === 'notification';
+    if (!records.some(isNotification)) {
+        return records;
+    }
+    const side = (m) => (m.debit > 0 ? 'debit' : m.credit > 0 ? 'credit' : '');
+    const value = (m) => m.debit || m.credit;
+    const conflict = (a, b) => !!a && !!b && a !== b;
+    const compatible = (a, b) =>
+        side(a) !== '' &&
+        side(a) === side(b) &&
+        Math.abs(value(a) - value(b)) < 0.005 &&
+        Math.abs(a.date - b.date) <= windowMs &&
+        !conflict(a.sourceAccount, b.sourceAccount) &&
+        !conflict(a.reference, b.reference);
+    const strong = (a, b) =>
+        (!!a.sourceAccount && a.sourceAccount === b.sourceAccount) ||
+        (!!a.reference && a.reference === b.reference) ||
+        a.source?.key === b.source?.key ||
+        (!!a.payee?.key && a.payee.key === b.payee?.key);
+    // SMS first, then notifications oldest first: an SMS always becomes the kept copy.
+    const ordered = [...records].sort((a, b) => {
+        if (isNotification(a) !== isNotification(b)) {
+            return isNotification(a) ? 1 : -1;
+        }
+        return a.date - b.date;
+    });
+    const winners = [];
+    const dropped = new Set();
+    for (const m of ordered) {
+        if (!isNotification(m) || side(m) === '') {
+            winners.push(m);
+            continue;
+        }
+        const candidates = winners.filter((w) => !w.duplicate && compatible(w, m));
+        const matches = candidates.filter((w) => strong(w, m));
+        const winner = matches.length ? matches[0] : candidates.length === 1 ? candidates[0] : null;
+        if (!winner) {
+            winners.push(m);
+            continue;
+        }
+        winner.aliasKeys = [...(winner.aliasKeys || []), recordKey(m)];
+        winner.copySources = [...(winner.copySources || []), m.appLabel || m.sender];
+        dropped.add(m);
+    }
+    return records.filter((m) => !dropped.has(m));
 }
 function consolidateAlerts(records) {
     const duplicate = (m, reason) => {

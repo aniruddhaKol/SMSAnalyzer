@@ -169,7 +169,7 @@ function latestPaymentRows() {
                     avatar: brandIcon(paymentDisplayName(m), false, m.payee?.kind || 'payment'),
                     name: paymentDisplayName(m),
                     amount: m.amount,
-                    sublineHtml: paymentDateHtml(m),
+                    sublineHtml: paymentDateHtml(m) + notificationMark(m),
                     sourceIcon: brandIcon(m.sourceCard || m.source.label, true),
                     sourceLabel: paymentSource(m),
                     categoryButton:
