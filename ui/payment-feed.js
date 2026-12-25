@@ -216,7 +216,7 @@ function openPayment(key) {
             '<p>' +
             esc(learningCategoryLabel(m)) +
             '</p>' +
-            smsDisclaimer('Original source SMS. Long-press the message to copy its full content.'),
+            (m.channel === 'notification' ? smsDisclaimer('From a notification.') : ''),
     );
 }
 document.addEventListener('click', (e) => {
