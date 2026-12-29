@@ -26,6 +26,7 @@ const spendNames = [
     'Taxes',
     'Card EMI',
     'Refunds',
+    'Healthcare',
 ];
 const spendColors = [
     '#d29342',
@@ -52,6 +53,7 @@ const spendColors = [
     '#5d6d7e',
     '#7a4a2a',
     '#3b8f6b',
+    '#2f8f9d',
 ];
 const groupNames = [
     'Debits',
@@ -100,7 +102,7 @@ const groupColors = [
     '#8c928b',
     '#654633',
     '#9274a2',
-    '#568363',
+    '#2f8f9d',
     '#a98657',
     '#b34d3d',
     '#aaa395',
@@ -1663,7 +1665,12 @@ function overviewScreen() {
 }
 function categoryRecords(data, index) {
     const spending = { 3: 2, 4: 1, 5: 4, 7: 3, 12: 5, 15: 0 };
-    if (index >= 17 && index < trainingCore.groups.length && trainingCore.names.includes(trainingCore.groups[index]))
+    // Healthcare (group 9) predates the built-in spend categories; its spends live in spend category Healthcare.
+    if (
+        (index === 9 || index >= 17) &&
+        index < trainingCore.groups.length &&
+        trainingCore.names.includes(trainingCore.groups[index])
+    )
         spending[index] = trainingCore.names.indexOf(trainingCore.groups[index]);
     return data.filter((m) =>
         index === 0
